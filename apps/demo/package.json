@@ -1,0 +1,19 @@
+{
+  "name": "@agentlane/demo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@agentlane/core": "workspace:*",
+    "@agentlane/verifier": "workspace:*"
+  },
+  "devDependencies": {
+    "web-bot-auth": "0.2.0"
+  }
+}

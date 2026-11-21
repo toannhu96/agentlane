@@ -1,0 +1,71 @@
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+export function renderPage(args: { siteKey: string; registry: string }): string {
+  const registry = escapeHtml(args.registry);
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentLane demo</title>
+<style>
+  :root { color-scheme: light dark; --fg: #16181d; --bg: #fbfaf7; --muted: #5d6470; --line: #d9d6cf; --accent: #0b6e4f; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #ecebe6; --bg: #14161a; --muted: #9aa1ad; --line: #2c3038; --accent: #5fd0a5; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .5rem; }
+  h2 { font-size: 1.1rem; margin: 2.2rem 0 .5rem; }
+  p, li { color: var(--muted); } strong { color: var(--fg); }
+  code, pre { font: 0.9rem ui-monospace, monospace; }
+  pre { border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; overflow-x: auto; }
+  form { border: 1px solid var(--line); border-radius: 8px; padding: 1rem; display: grid; gap: .8rem; }
+  input, button { font: inherit; padding: .55rem .7rem; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: inherit; }
+  button { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; cursor: pointer; }
+  #result { min-height: 1.5rem; color: var(--fg); }
+  a { color: var(--accent); }
+</style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+<body>
+<main>
+  <h1>One form, two lanes</h1>
+  <p>People solve a Turnstile check. Agents that hold an <strong>Agent ID</strong> skip it by signing the request with a key they registered on BNB Chain.</p>
+
+  <h2>Human lane</h2>
+  <form id="form">
+    <input name="message" placeholder="Say something" required maxlength="200" aria-label="Message">
+    <div class="cf-turnstile" data-sitekey="${escapeHtml(args.siteKey)}"></div>
+    <button type="submit">Submit</button>
+    <div id="result" role="status"></div>
+  </form>
+
+  <h2>Agent lane</h2>
+  <pre>agentlane init
+agentlane register --ttl 7d   # prints a contract call for your Agentic Wallet to preview
+agentlane fetch -d "message=hello" <span id="origin"></span>/api/submit</pre>
+  <p>Registration needs Developer Mode in the Binance App, and you confirm the transaction yourself. The signing key stays on your machine.</p>
+
+  <h2>What the site learns</h2>
+  <p>Only a per-site pseudonym for the holder, used for rate limits. This site never looks up or shows an agent's name.</p>
+
+  <h2>Contract</h2>
+  <p>Registry: <a href="https://bscscan.com/address/${registry}#code" rel="noopener">${registry}</a>. It has no owner or admin, cannot be upgraded or paused, and holds no funds.</p>
+</main>
+<script>
+  document.getElementById("origin").textContent = location.origin;
+  document.getElementById("form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const out = document.getElementById("result");
+    out.textContent = "Sending...";
+    try {
+      const res = await fetch("/api/submit", { method: "POST", body: new FormData(event.target) });
+      const data = await res.json();
+      out.textContent = res.ok ? "Accepted through the " + data.lane + " lane." : "Rejected: " + data.error;
+    } catch { out.textContent = "Network error. Try again."; }
+    if (window.turnstile) window.turnstile.reset();
+  });
+</script>
+</body>
+</html>`;
+}

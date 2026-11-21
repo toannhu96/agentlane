@@ -1,0 +1,13 @@
+{
+  "name": "agentlane-directory",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Replace with your zone. Needs a proxied wildcard DNS record: *.agents.example.com
+  "routes": [{ "pattern": "*.agents.example.com/*", "zone_name": "example.com" }],
+  "vars": {
+    "GATEWAY_SUFFIX": "agents.example.com",
+    "REGISTRY_ADDRESS": "0x0000000000000000000000000000000000000000"
+    // Optional: "RPC_URLS": "https://rpc-one,https://rpc-two"
+  },
+  "observability": { "enabled": true }
+}

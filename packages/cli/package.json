@@ -1,0 +1,29 @@
+{
+  "name": "agentlane",
+  "version": "0.1.0",
+  "description": "Register a Web Bot Auth key against your Agent ID and sign HTTP requests with it",
+  "type": "module",
+  "bin": {
+    "agentlane": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/cli.js --banner:js='#!/usr/bin/env node'",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@agentlane/core": "workspace:*",
+    "viem": "^2",
+    "web-bot-auth": "0.2.0"
+  },
+  "devDependencies": {
+    "@agentlane/verifier": "workspace:*",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

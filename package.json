@@ -1,5 +1,13 @@
 {
   "name": "agentlane",
   "private": true,
-  "scripts": { "test": "pnpm -r test" }
+  "scripts": {
+    "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1",
+    "wrangler": "^4.165.0"
+  }
 }
