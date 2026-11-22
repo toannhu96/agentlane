@@ -1,4 +1,4 @@
-import { REGISTRY_ABI, bytesToHex, signatureAgentUrl } from "@agentlane/core";
+import { AGENT_ID_ABI, AGENT_ID_ADDRESS, REGISTRY_ABI, bytesToHex, signatureAgentUrl } from "@agentlane/core";
 import { encodeFunctionData, type Address } from "viem";
 import { generateNonce, sign } from "web-bot-auth";
 import { signerFromJWK } from "web-bot-auth/crypto";
@@ -57,6 +57,16 @@ export function buildRegisterCall(args: {
 export function buildRevokeCall(args: { registry: Address; pubKey: Uint8Array; from?: string }): ContractCall {
   const data = encodeFunctionData({ abi: REGISTRY_ABI, functionName: "revokeKey", args: [bytesToHex(args.pubKey)] });
   return call(args.registry, args.from, data);
+}
+
+/**
+ * A harmless call (the Agent ID token's `balanceOf`) for checking that the Agentic Wallet
+ * accepts custom contract calls. It is meant to be previewed only, never executed.
+ */
+export function buildWalletCheckCall(from: string): ContractCall {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(from)) throw new Error("--from is not an address");
+  const data = encodeFunctionData({ abi: AGENT_ID_ABI, functionName: "balanceOf", args: [from as Address] });
+  return call(AGENT_ID_ADDRESS, from, data);
 }
 
 /** Add Web Bot Auth headers to a request. The body is not covered by the signature. */

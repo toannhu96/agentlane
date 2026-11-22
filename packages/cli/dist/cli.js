@@ -20123,11 +20123,35 @@ var bsc = /* @__PURE__ */ defineChain({
 });
 
 // ../core/src/registry.ts
+var AGENT_ID_ADDRESS = "0x60b9262456de011f7d15a54cdd8c48baaa8b022f";
 var DEFAULT_BSC_RPC_URLS = [
   "https://bsc-dataseed.bnbchain.org",
   "https://bsc-dataseed1.bnbchain.org",
   "https://bsc-rpc.publicnode.com"
 ];
+var AGENT_ID_ABI = [
+  {
+    type: "function",
+    name: "balanceOf",
+    stateMutability: "view",
+    inputs: [{ name: "owner", type: "address" }],
+    outputs: [{ name: "", type: "uint256" }]
+  }
+];
+async function holdsAgentId(address, rpcUrls) {
+  const urls = rpcUrls?.length ? rpcUrls : DEFAULT_BSC_RPC_URLS;
+  const client = createPublicClient({
+    chain: bsc,
+    transport: fallback(urls.map((url) => http(url, { timeout: 5e3, retryCount: 1 })))
+  });
+  const balance = await client.readContract({
+    address: AGENT_ID_ADDRESS,
+    abi: AGENT_ID_ABI,
+    functionName: "balanceOf",
+    args: [address]
+  });
+  return balance > 0n;
+}
 var REGISTRY_ABI = [
   {
     type: "function",
@@ -21421,6 +21445,11 @@ function buildRevokeCall(args) {
   const data = encodeFunctionData({ abi: REGISTRY_ABI, functionName: "revokeKey", args: [bytesToHex(args.pubKey)] });
   return call2(args.registry, args.from, data);
 }
+function buildWalletCheckCall(from15) {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(from15)) throw new Error("--from is not an address");
+  const data = encodeFunctionData({ abi: AGENT_ID_ABI, functionName: "balanceOf", args: [from15] });
+  return call2(AGENT_ID_ADDRESS, from15, data);
+}
 async function signRequest(request, key, options) {
   const agentUrl = signatureAgentUrl(key.pubKey, options.gatewaySuffix);
   const signatureAgent = options.legacyAgentHeader ? `"${agentUrl}"` : `sig1="${agentUrl}"`;
@@ -21499,6 +21528,7 @@ async function loadKey(home) {
 var HELP = `agentlane - prove your agent's web requests come from an Agent ID holder
 
 Commands
+  wallet-check --from A          Check that address A holds an Agent ID (read-only)
   init [--force]                 Create a signing key on this machine
   register [--ttl 7d] [--from A] Print the contract call that registers your key
   revoke [--from A]              Print the contract call that revokes your key
@@ -21599,6 +21629,18 @@ async function main(argv) {
       console.error(`HTTP ${response.status}`);
       process.stdout.write(await response.text());
       if (!response.ok) process.exitCode = 1;
+      return;
+    }
+    case "wallet-check": {
+      const { values } = parseArgs({ args: rest, options: { from: { type: "string" } } });
+      if (!values.from) throw new Error("Usage: agentlane wallet-check --from <your Agentic Wallet address>");
+      const check = buildWalletCheckCall(values.from);
+      const holds = await holdsAgentId(values.from, config.rpcUrls);
+      console.log(`Address ${values.from} ${holds ? "holds an Agent ID." : "does NOT hold an Agent ID."}`);
+      console.log("\nTo check that your wallet accepts custom contract calls, preview this harmless");
+      console.log("read-only call. Preview only: do not run execute.\n");
+      console.log(check.previewCommand);
+      if (!holds) process.exitCode = 1;
       return;
     }
     case "sign": {

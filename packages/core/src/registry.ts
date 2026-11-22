@@ -10,6 +10,32 @@ export const DEFAULT_BSC_RPC_URLS = [
   "https://bsc-rpc.publicnode.com",
 ] as const;
 
+export const AGENT_ID_ABI = [
+  {
+    type: "function",
+    name: "balanceOf",
+    stateMutability: "view",
+    inputs: [{ name: "owner", type: "address" }],
+    outputs: [{ name: "", type: "uint256" }],
+  },
+] as const;
+
+/** Whether an address currently holds an Agent ID. Read-only. */
+export async function holdsAgentId(address: Address, rpcUrls?: readonly string[]): Promise<boolean> {
+  const urls = rpcUrls?.length ? rpcUrls : DEFAULT_BSC_RPC_URLS;
+  const client = createPublicClient({
+    chain: bsc,
+    transport: fallback(urls.map((url) => http(url, { timeout: 5_000, retryCount: 1 }))),
+  });
+  const balance = await client.readContract({
+    address: AGENT_ID_ADDRESS,
+    abi: AGENT_ID_ABI,
+    functionName: "balanceOf",
+    args: [address],
+  });
+  return balance > 0n;
+}
+
 export const REGISTRY_ABI = [
   {
     type: "function",

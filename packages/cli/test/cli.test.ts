@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { decodeFunctionData } from "viem";
-import { REGISTRY_ABI, bytesToHex } from "@agentlane/core";
+import { AGENT_ID_ABI, AGENT_ID_ADDRESS, REGISTRY_ABI, bytesToHex } from "@agentlane/core";
 import { MemoryNonceStore, verifyAgentRequest } from "@agentlane/verifier";
-import { buildRegisterCall, buildRevokeCall, parseTtl, signRequest } from "../src/actions.js";
+import { buildRegisterCall, buildRevokeCall, buildWalletCheckCall, parseTtl, signRequest } from "../src/actions.js";
 import { generateKey, loadKey, saveKey } from "../src/keystore.js";
 
 const REGISTRY = "0x1111111111111111111111111111111111111111" as const;
@@ -64,6 +64,24 @@ describe("contract calls", () => {
     const call = buildRevokeCall({ registry: REGISTRY, pubKey: key.pubKey });
     expect(decodeFunctionData({ abi: REGISTRY_ABI, data: call.data }).functionName).toBe("revokeKey");
     expect(() => buildRevokeCall({ registry: REGISTRY, pubKey: key.pubKey, from: "0x12; rm -rf /" })).toThrow();
+  });
+});
+
+describe("wallet check", () => {
+  it("builds a zero-value balanceOf call on the Agent ID token", () => {
+    const call = buildWalletCheckCall(OWNER);
+    const decoded = decodeFunctionData({ abi: AGENT_ID_ABI, data: call.data });
+    expect(decoded.functionName).toBe("balanceOf");
+    expect(decoded.args![0].toLowerCase()).toBe(OWNER);
+    expect(call.to).toBe(AGENT_ID_ADDRESS);
+    expect(call.previewCommand).toContain(`--to ${AGENT_ID_ADDRESS}`);
+    expect(call.previewCommand).toContain("--value 0");
+    expect(call.previewCommand).not.toContain("execute");
+  });
+
+  it("rejects a malformed address", () => {
+    expect(() => buildWalletCheckCall("0x123")).toThrow();
+    expect(() => buildWalletCheckCall("0x12; rm -rf /")).toThrow();
   });
 });
 

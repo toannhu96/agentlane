@@ -1,12 +1,13 @@
 import { parseArgs } from "node:util";
-import { bytesToHex, createKeyChecker, signatureAgentUrl } from "@agentlane/core";
-import { buildRegisterCall, buildRevokeCall, parseTtl, signRequest } from "./actions.js";
+import { bytesToHex, createKeyChecker, holdsAgentId, signatureAgentUrl } from "@agentlane/core";
+import { buildRegisterCall, buildRevokeCall, buildWalletCheckCall, parseTtl, signRequest } from "./actions.js";
 import { loadConfig, requireSetting } from "./config.js";
 import { generateKey, loadKey, saveKey } from "./keystore.js";
 
 const HELP = `agentlane - prove your agent's web requests come from an Agent ID holder
 
 Commands
+  wallet-check --from A          Check that address A holds an Agent ID (read-only)
   init [--force]                 Create a signing key on this machine
   register [--ttl 7d] [--from A] Print the contract call that registers your key
   revoke [--from A]              Print the contract call that revokes your key
@@ -109,6 +110,18 @@ async function main(argv: string[]): Promise<void> {
       console.error(`HTTP ${response.status}`);
       process.stdout.write(await response.text());
       if (!response.ok) process.exitCode = 1;
+      return;
+    }
+    case "wallet-check": {
+      const { values } = parseArgs({ args: rest, options: { from: { type: "string" } } });
+      if (!values.from) throw new Error("Usage: agentlane wallet-check --from <your Agentic Wallet address>");
+      const check = buildWalletCheckCall(values.from);
+      const holds = await holdsAgentId(values.from as `0x${string}`, config.rpcUrls);
+      console.log(`Address ${values.from} ${holds ? "holds an Agent ID." : "does NOT hold an Agent ID."}`);
+      console.log("\nTo check that your wallet accepts custom contract calls, preview this harmless");
+      console.log("read-only call. Preview only: do not run execute.\n");
+      console.log(check.previewCommand);
+      if (!holds) process.exitCode = 1;
       return;
     }
     case "sign": {

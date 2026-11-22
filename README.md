@@ -91,6 +91,10 @@ cd packages/cli && E2E_RPC=http://127.0.0.1:8545 E2E_REGISTRY=<registry> E2E_HOL
 4. Demo: create the KV namespace, set the `TURNSTILE_SECRET_KEY` and `SITE_SECRET`
    secrets with `wrangler secret put`, then `pnpm --filter @agentlane/demo run deploy`.
 
+## Before deploying
+
+Run the [wallet check](docs/WALLET-CHECK.md) to confirm an Agentic Wallet can register.
+
 ## Status and limits
 
 - Replaces a Turnstile widget check on sites that opt in. It does not bypass protection
