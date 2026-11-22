@@ -12,6 +12,8 @@ export interface Env {
   GATEWAY_SUFFIX: string;
   REGISTRY_ADDRESS: `0x${string}`;
   RPC_URLS?: string;
+  /** How long registry answers are cached, in seconds. Default 30. */
+  KEY_CACHE_SECONDS?: string;
 }
 
 const DIRECTORY_TYPE = "application/http-message-signatures-directory+json";
@@ -52,13 +54,18 @@ export async function handle(request: Request, env: Env, checkKey: KeyChecker): 
   });
 }
 
+function cacheSeconds(value: string | undefined, fallback: number): number {
+  const seconds = Number(value);
+  return value !== undefined && Number.isFinite(seconds) && seconds >= 0 ? seconds : fallback;
+}
+
 let checker: KeyChecker | undefined;
 
 export default {
   fetch(request: Request, env: Env): Promise<Response> {
     checker ??= cachedKeyChecker(
       createKeyChecker({ registry: env.REGISTRY_ADDRESS, rpcUrls: env.RPC_URLS?.split(",").map((u) => u.trim()) }),
-      30,
+      cacheSeconds(env.KEY_CACHE_SECONDS, 30),
     );
     return handle(request, env, checker);
   },

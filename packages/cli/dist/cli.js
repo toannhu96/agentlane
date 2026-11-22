@@ -21505,6 +21505,8 @@ Commands
   status                         Show your key and whether it is valid on-chain
   fetch <url> [-X M] [-H k:v] [-d body] [--legacy-agent-header]
                                  Send a signed request
+  sign <url> [--legacy-agent-header]
+                                 Print the signature headers for a request to <url>
 
 register and revoke never send a transaction. They print a "baw contract-call preview"
 command for your Agentic Wallet; you review the preview and confirm it yourself.
@@ -21597,6 +21599,25 @@ async function main(argv) {
       console.error(`HTTP ${response.status}`);
       process.stdout.write(await response.text());
       if (!response.ok) process.exitCode = 1;
+      return;
+    }
+    case "sign": {
+      const { values, positionals } = parseArgs({
+        args: rest,
+        allowPositionals: true,
+        options: { "legacy-agent-header": { type: "boolean" } }
+      });
+      const url = positionals[0];
+      if (!url) throw new Error("Usage: agentlane sign <url>");
+      const key = await requireKey(config.home);
+      const gatewaySuffix = requireSetting(config.gatewaySuffix, "AGENTLANE_GATEWAY");
+      const signed = await signRequest(new Request(url), key, {
+        gatewaySuffix,
+        legacyAgentHeader: values["legacy-agent-header"]
+      });
+      for (const name of ["Signature-Agent", "Signature-Input", "Signature"]) {
+        console.log(`${name}: ${signed.headers.get(name)}`);
+      }
       return;
     }
     case void 0:

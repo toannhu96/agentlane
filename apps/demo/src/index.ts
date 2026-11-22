@@ -11,6 +11,8 @@ export interface Env {
   GATEWAY_SUFFIX: string;
   REGISTRY_ADDRESS: `0x${string}`;
   RPC_URLS?: string;
+  /** How long registry answers are cached, in seconds. Default 60. */
+  KEY_CACHE_SECONDS?: string;
   TURNSTILE_SITE_KEY: string;
   TURNSTILE_SECRET_KEY: string;
   SITE_SECRET: string;
@@ -105,12 +107,18 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   return json(404, { error: "Not found" });
 }
 
+function cacheSeconds(value: string | undefined, fallback: number): number {
+  const seconds = Number(value);
+  return value !== undefined && Number.isFinite(seconds) && seconds >= 0 ? seconds : fallback;
+}
+
 let checker: KeyChecker | undefined;
 
 export default {
   fetch(request: Request, env: Env): Promise<Response> {
     checker ??= cachedKeyChecker(
       createKeyChecker({ registry: env.REGISTRY_ADDRESS, rpcUrls: env.RPC_URLS?.split(",").map((u) => u.trim()) }),
+      cacheSeconds(env.KEY_CACHE_SECONDS, 60),
     );
     return handle(request, env, {
       checkKey: checker,

@@ -45,7 +45,20 @@ Read-only check against the real Agent ID token (sends nothing):
 cd contracts && BSC_LIVE=1 npx hardhat test test/live.test.js
 ```
 
-### Local end-to-end test
+### Full-stack end-to-end test
+
+Starts a local chain, a mock Agent ID token, the real registry and both Workers, then
+drives them through the built CLI and curl. Needs no accounts or keys.
+
+```bash
+pnpm e2e
+```
+
+It checks eleven things, among them: an unsigned request is asked for Turnstile, a signed
+request from a registered key passes without it, a replayed signature is refused, a
+revoked key is refused, and an address without an Agent ID cannot register.
+
+### Library-level end-to-end test
 
 ```bash
 cd contracts && npx hardhat node
