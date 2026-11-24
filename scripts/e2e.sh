@@ -18,6 +18,8 @@ DEMO="http://127.0.0.1:${DEMO_PORT}"
 SUFFIX="agents.localtest"
 # Cloudflare's published Turnstile test secret: always passes, any token.
 TURNSTILE_TEST_SECRET="1x0000000000000000000000000000000AA"
+# Signed requests one agent may make per minute in this run. Checks 7 and 8 use two.
+RATE_LIMIT=4
 WRANGLER="$ROOT/node_modules/.bin/wrangler"
 CLI="node $ROOT/packages/cli/dist/cli.js"
 
@@ -85,7 +87,7 @@ COMMON=(--ip 127.0.0.1 --var "KEY_CACHE_SECONDS:0" --var "GATEWAY_SUFFIX:$SUFFIX
 background "$WORK/directory.log" "$WORK/directory" "$WRANGLER" dev --config "$WORK/directory/wrangler.jsonc" \
   --port "$DIR_PORT" --inspector-port "$((DIR_PORT + 1000))" "${COMMON[@]}"
 background "$WORK/demo.log" "$WORK/demo" "$WRANGLER" dev --config "$WORK/demo/wrangler.jsonc" \
-  --port "$DEMO_PORT" --inspector-port "$((DEMO_PORT + 1000))" "${COMMON[@]}" --var "SITE_SECRET:e2e-site-secret" \
+  --port "$DEMO_PORT" --inspector-port "$((DEMO_PORT + 1000))" "${COMMON[@]}" --var "SITE_SECRET:e2e-site-secret" --var "AGENT_RATE_LIMIT:$RATE_LIMIT" \
   --var "TURNSTILE_SITE_KEY:1x00000000000000000000AA" --var "TURNSTILE_SECRET_KEY:$TURNSTILE_TEST_SECRET"
 wait_for "http://127.0.0.1:$DIR_PORT/" || { echo "Directory Worker did not start"; cat "$WORK/directory.log"; exit 1; }
 wait_for "$DEMO/" || { echo "Demo Worker did not start"; cat "$WORK/demo.log"; exit 1; }
@@ -119,13 +121,16 @@ else fail 8 "replayed signature is refused" "first: $FIRST | second: $SECOND"; f
 check 9 "human with a Turnstile token passes" \
   "$(http -X POST -d 'message=hi' -d 'cf-turnstile-response=XXXX.DUMMY.TOKEN.XXXX' "$DEMO/api/submit")" '"lane":"human"'
 
+signed_fetch >/dev/null; signed_fetch >/dev/null # requests three and four
+check 10 "agent over its rate limit gets 429" "$(signed_fetch)" "HTTP 429 "
+
 REVOKE_DATA="$($CLI revoke --from "$HOLDER" | calldata)"
 REVOKED="$(send_tx "$HOLDER" "$REGISTRY" "$REVOKE_DATA")"
-check 10 "revoked key is refused" "$REVOKED $(signed_fetch)" "success HTTP 401 "
+check 11 "revoked key is refused" "$REVOKED $(signed_fetch)" "success HTTP 401 "
 
 $CLI init --force >/dev/null
 OUTSIDER_DATA="$($CLI register --ttl 7d --from "$OUTSIDER" | calldata)"
-check 11 "address without an Agent ID cannot register" "$(send_tx "$OUTSIDER" "$REGISTRY" "$OUTSIDER_DATA")" "NotAgentIdHolder"
+check 12 "address without an Agent ID cannot register" "$(send_tx "$OUTSIDER" "$REGISTRY" "$OUTSIDER_DATA")" "NotAgentIdHolder"
 
 echo
 echo "$PASSED passed, $FAILED failed"

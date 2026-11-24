@@ -13,15 +13,23 @@ export interface Env {
   RPC_URLS?: string;
   /** How long registry answers are cached, in seconds. Default 60. */
   KEY_CACHE_SECONDS?: string;
+  /** Requests each agent may make per minute. Default 30. */
+  AGENT_RATE_LIMIT?: string;
   TURNSTILE_SITE_KEY: string;
   TURNSTILE_SECRET_KEY: string;
   SITE_SECRET: string;
   NONCES: KVNamespace;
 }
 
+export interface RateLimiter {
+  /** Count one request for this agent. Resolve false if it is over the limit. */
+  allow(agentRef: string): Promise<boolean>;
+}
+
 export interface Deps {
   checkKey: KeyChecker;
   nonceStore: NonceStore;
+  rateLimiter: RateLimiter;
   verifyTurnstile: (token: string, remoteIp: string | null) => Promise<boolean>;
 }
 
@@ -41,6 +49,27 @@ export class KvNonceStore implements NonceStore {
   }
 }
 
+/**
+ * Fixed one-minute window per agent, kept in KV. KV is not atomic, so a burst can slip a
+ * few requests past the limit; use a Durable Object or the Rate Limiting binding where
+ * the limit must be exact.
+ */
+export class KvRateLimiter implements RateLimiter {
+  constructor(
+    private readonly kv: KVNamespace,
+    private readonly limitPerMinute: number,
+    private readonly now: () => number = Date.now,
+  ) {}
+
+  async allow(agentRef: string): Promise<boolean> {
+    const key = `rate:${agentRef}:${Math.floor(this.now() / 60_000)}`;
+    const count = Number((await this.kv.get(key)) ?? "0");
+    if (count >= this.limitPerMinute) return false;
+    await this.kv.put(key, String(count + 1), { expirationTtl: 120 });
+    return true;
+  }
+}
+
 export async function siteverify(secret: string, token: string, remoteIp: string | null): Promise<boolean> {
   const body = new URLSearchParams({ secret, response: token });
   if (remoteIp) body.set("remoteip", remoteIp);
@@ -55,10 +84,10 @@ const SECURITY_HEADERS = {
   "X-Frame-Options": "DENY",
 };
 
-function json(status: number, body: unknown): Response {
+function json(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...SECURITY_HEADERS, "Content-Type": "application/json", "Cache-Control": "no-store" },
+    headers: { ...SECURITY_HEADERS, "Content-Type": "application/json", "Cache-Control": "no-store", ...headers },
   });
 }
 
@@ -86,7 +115,13 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
       checkKey: deps.checkKey,
       nonceStore: deps.nonceStore,
     });
-    if (agent.ok) return json(200, { ok: true, lane: "agent", agentRef: agent.agentRef.slice(0, 16) });
+    if (agent.ok) {
+      // One Agent ID is one user, so a per-agent limit cannot be dodged with fresh keys.
+      if (!(await deps.rateLimiter.allow(agent.agentRef))) {
+        return json(429, { ok: false, error: "Rate limit reached for this agent. Try again in a minute." }, { "Retry-After": "60" });
+      }
+      return json(200, { ok: true, lane: "agent", agentRef: agent.agentRef.slice(0, 16) });
+    }
 
     // A signed request that fails is refused outright rather than downgraded.
     if (agent.reason !== "unsigned") {
@@ -112,6 +147,11 @@ function cacheSeconds(value: string | undefined, fallback: number): number {
   return value !== undefined && Number.isFinite(seconds) && seconds >= 0 ? seconds : fallback;
 }
 
+function rateLimit(value: string | undefined): number {
+  const limit = Number(value);
+  return value !== undefined && Number.isInteger(limit) && limit > 0 ? limit : 30;
+}
+
 let checker: KeyChecker | undefined;
 
 export default {
@@ -123,6 +163,7 @@ export default {
     return handle(request, env, {
       checkKey: checker,
       nonceStore: new KvNonceStore(env.NONCES),
+      rateLimiter: new KvRateLimiter(env.NONCES, rateLimit(env.AGENT_RATE_LIMIT)),
       verifyTurnstile: (token, ip) => siteverify(env.TURNSTILE_SECRET_KEY, token, ip),
     });
   },

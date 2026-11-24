@@ -3,7 +3,7 @@ import { generateNonce, sign } from "web-bot-auth";
 import { signerFromJWK } from "web-bot-auth/crypto";
 import { base64UrlDecode, signatureAgentUrl } from "@agentlane/core";
 import { MemoryNonceStore } from "@agentlane/verifier";
-import { KvNonceStore, handle, type Deps, type Env } from "../src/index.js";
+import { KvNonceStore, KvRateLimiter, handle, type Deps, type Env } from "../src/index.js";
 
 const OWNER = "0x00000000000000000000000000000000000000aa" as const;
 const env = {
@@ -19,6 +19,7 @@ function deps(over: Partial<Deps> = {}): Deps {
   return {
     checkKey: async () => ({ valid: true, owner: OWNER, expiresAt: Math.floor(Date.now() / 1000) + 3600 }),
     nonceStore: new MemoryNonceStore(),
+    rateLimiter: { allow: async () => true },
     verifyTurnstile: async (token) => token === "good",
     ...over,
   };
@@ -84,6 +85,32 @@ describe("demo site", () => {
   it("handles unknown routes and methods", async () => {
     expect((await handle(new Request("https://demo.example/nope"), env, deps())).status).toBe(404);
     expect((await handle(new Request("https://demo.example/api/submit"), env, deps())).status).toBe(405);
+  });
+});
+
+describe("rate limiting", () => {
+  const memoryKv = () => {
+    const data = new Map<string, string>();
+    return { get: async (k: string) => data.get(k) ?? null, put: async (k: string, v: string) => void data.set(k, v) };
+  };
+
+  it("returns 429 with Retry-After once an agent is over its limit", async () => {
+    const d = deps({ rateLimiter: new KvRateLimiter(memoryKv(), 2) });
+    expect((await handle(await signedPost(), env, d)).status).toBe(200);
+    expect((await handle(await signedPost(), env, d)).status).toBe(200);
+    const res = await handle(await signedPost(), env, d);
+    expect(res.status).toBe(429);
+    expect(res.headers.get("retry-after")).toBe("60");
+  });
+
+  it("counts per agent and resets in the next minute", async () => {
+    let now = 0;
+    const limiter = new KvRateLimiter(memoryKv(), 1, () => now);
+    expect(await limiter.allow("a")).toBe(true);
+    expect(await limiter.allow("a")).toBe(false);
+    expect(await limiter.allow("b")).toBe(true);
+    now = 60_000;
+    expect(await limiter.allow("a")).toBe(true);
   });
 });
 
