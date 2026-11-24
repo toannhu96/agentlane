@@ -133,5 +133,8 @@ OUTSIDER_DATA="$($CLI register --ttl 7d --from "$OUTSIDER" | calldata)"
 check 12 "address without an Agent ID cannot register" "$(send_tx "$OUTSIDER" "$REGISTRY" "$OUTSIDER_DATA")" "NotAgentIdHolder"
 
 echo
+if [ "$FAILED" -ne 0 ]; then
+  for log in directory demo; do echo "--- $log Worker log ---"; tail -40 "$WORK/$log.log"; done
+fi
 echo "$PASSED passed, $FAILED failed"
 [ "$FAILED" -eq 0 ]
