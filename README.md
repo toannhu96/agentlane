@@ -39,10 +39,11 @@ pnpm install
 pnpm test
 ```
 
-Read-only check against the real Agent ID token (sends nothing):
+Read-only checks against the real Agent ID token on BNB Chain, including a simulated
+registration by a real holder (sends nothing):
 
 ```bash
-cd contracts && BSC_LIVE=1 npx hardhat test test/live.test.js
+cd contracts && BSC_LIVE=1 npx hardhat test test/live.test.js test/mainnet-sim.test.js
 ```
 
 ### Full-stack end-to-end test
@@ -54,7 +55,7 @@ drives them through the built CLI and curl. Needs no accounts or keys.
 pnpm e2e
 ```
 
-It checks eleven things, among them: an unsigned request is asked for Turnstile, a signed
+It checks twelve things, among them: an unsigned request is asked for Turnstile, a signed
 request from a registered key passes without it, a replayed signature is refused, a
 revoked key is refused, and an address without an Agent ID cannot register.
 
@@ -78,18 +79,8 @@ cd packages/cli && E2E_RPC=http://127.0.0.1:8545 E2E_REGISTRY=<registry> E2E_HOL
 
 ## Deploy
 
-1. Contract (BNB Chain mainnet; the Agent ID token does not exist on testnet):
-
-   ```bash
-   cd contracts && DEPLOYER_PRIVATE_KEY=... BSCSCAN_API_KEY=... npx hardhat run scripts/deploy.js --network bsc
-   ```
-
-2. Put the deployed address and your domain in `apps/*/wrangler.jsonc` and
-   `packages/cli/src/config.ts`.
-3. Directory gateway: add a proxied wildcard DNS record for `*.agents.<your domain>`, then
-   `pnpm --filter @agentlane/directory run deploy`.
-4. Demo: create the KV namespace, set the `TURNSTILE_SECRET_KEY` and `SITE_SECRET`
-   secrets with `wrangler secret put`, then `pnpm --filter @agentlane/demo run deploy`.
+Follow the [deployment checklist](docs/DEPLOY.md). `scripts/configure.mjs` writes the
+deployed registry address and your domain into every file that needs them.
 
 ## Before deploying
 

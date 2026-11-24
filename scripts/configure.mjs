@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+// Writes the deployed registry address and your domain into every place that needs them.
+//
+//   node scripts/configure.mjs <registry address> <domain> [--kv <namespace id>]
+//   node scripts/configure.mjs --check
+//
+// Safe to run again with new values.
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const FILES = {
+  directory: "apps/directory/wrangler.jsonc",
+  demo: "apps/demo/wrangler.jsonc",
+  cli: "packages/cli/src/config.ts",
+};
+const read = (file) => readFileSync(join(root, file), "utf8");
+
+function current() {
+  const pick = (text, pattern) => pattern.exec(text)?.[1] ?? null;
+  const directory = read(FILES.directory);
+  const demo = read(FILES.demo);
+  const cli = read(FILES.cli);
+  return {
+    [FILES.directory]: {
+      registry: pick(directory, /"REGISTRY_ADDRESS":\s*"([^"]*)"/),
+      gateway: pick(directory, /"GATEWAY_SUFFIX":\s*"([^"]*)"/),
+      zone: pick(directory, /"zone_name":\s*"([^"]*)"/),
+    },
+    [FILES.demo]: {
+      registry: pick(demo, /"REGISTRY_ADDRESS":\s*"([^"]*)"/),
+      gateway: pick(demo, /"GATEWAY_SUFFIX":\s*"([^"]*)"/),
+      kv: pick(demo, /"binding":\s*"NONCES",\s*"id":\s*"([^"]*)"/),
+    },
+    [FILES.cli]: {
+      registry: pick(cli, /const DEFAULT_REGISTRY: Address \| null = (?:"([^"]*)"|null);/),
+      gateway: pick(cli, /const DEFAULT_GATEWAY_SUFFIX: string \| null = (?:"([^"]*)"|null);/),
+    },
+  };
+}
+
+/** Replace exactly one match, or fail loudly so a changed file is never half-configured. */
+function replaceOnce(text, pattern, replacement, what) {
+  const matches = text.match(new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g"));
+  if (!matches || matches.length !== 1) throw new Error(`Expected exactly one ${what}, found ${matches?.length ?? 0}`);
+  return text.replace(pattern, replacement);
+}
+
+function main(argv) {
+  if (argv[0] === "--check") {
+    console.log(JSON.stringify(current(), null, 2));
+    return;
+  }
+  const kvIndex = argv.indexOf("--kv");
+  const kv = kvIndex === -1 ? null : argv[kvIndex + 1];
+  const [registry, domainArg] = argv.filter((_, i) => kvIndex === -1 || (i !== kvIndex && i !== kvIndex + 1));
+  if (!registry || !domainArg) {
+    throw new Error("Usage: node scripts/configure.mjs <registry address> <domain> [--kv <namespace id>]");
+  }
+  if (!/^0x[0-9a-fA-F]{40}$/.test(registry) || /^0x0{40}$/.test(registry)) {
+    throw new Error("Registry must be a non-zero 0x address");
+  }
+  const domain = domainArg.toLowerCase();
+  if (!/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(domain)) {
+    throw new Error("Domain must be a plain hostname such as example.org");
+  }
+  if (/binance|bnb/.test(domain)) throw new Error('The hackathon rules forbid "Binance" or "BNB" in the domain');
+  if (kv !== null && !/^[0-9a-f]{32}$/.test(kv ?? "")) throw new Error("--kv must be a 32-character namespace id");
+  const gateway = `agents.${domain}`;
+
+  let directory = read(FILES.directory);
+  directory = replaceOnce(directory, /"REGISTRY_ADDRESS":\s*"[^"]*"/, `"REGISTRY_ADDRESS": "${registry}"`, "REGISTRY_ADDRESS");
+  directory = replaceOnce(directory, /"GATEWAY_SUFFIX":\s*"[^"]*"/, `"GATEWAY_SUFFIX": "${gateway}"`, "GATEWAY_SUFFIX");
+  directory = replaceOnce(
+    directory,
+    /"routes":\s*\[\{[^\]]*\}\]/,
+    `"routes": [{ "pattern": "*.${gateway}/*", "zone_name": "${domain}" }]`,
+    "routes entry",
+  );
+  directory = replaceOnce(directory, /wildcard DNS record: \S+/, `wildcard DNS record: *.${gateway}`, "DNS comment");
+
+  let demo = read(FILES.demo);
+  demo = replaceOnce(demo, /"REGISTRY_ADDRESS":\s*"[^"]*"/, `"REGISTRY_ADDRESS": "${registry}"`, "REGISTRY_ADDRESS");
+  demo = replaceOnce(demo, /"GATEWAY_SUFFIX":\s*"[^"]*"/, `"GATEWAY_SUFFIX": "${gateway}"`, "GATEWAY_SUFFIX");
+  if (kv !== null) {
+    demo = replaceOnce(demo, /("binding":\s*"NONCES",\s*"id":\s*)"[^"]*"/, `$1"${kv}"`, "NONCES namespace");
+  }
+
+  let cli = read(FILES.cli);
+  cli = replaceOnce(
+    cli,
+    /const DEFAULT_REGISTRY: Address \| null = (?:"[^"]*"|null);/,
+    `const DEFAULT_REGISTRY: Address | null = "${registry}";`,
+    "DEFAULT_REGISTRY",
+  );
+  cli = replaceOnce(
+    cli,
+    /const DEFAULT_GATEWAY_SUFFIX: string \| null = (?:"[^"]*"|null);/,
+    `const DEFAULT_GATEWAY_SUFFIX: string | null = "${gateway}";`,
+    "DEFAULT_GATEWAY_SUFFIX",
+  );
+
+  // Write only after every replacement succeeded.
+  writeFileSync(join(root, FILES.directory), directory);
+  writeFileSync(join(root, FILES.demo), demo);
+  writeFileSync(join(root, FILES.cli), cli);
+  console.log(`Configured registry ${registry} and gateway ${gateway} in:`);
+  for (const file of Object.values(FILES)) console.log(`  ${file}`);
+  if (kv === null) console.log('Note: the demo KV namespace id is unchanged. Pass --kv <id> once you have created it.');
+}
+
+try {
+  main(process.argv.slice(2));
+} catch (err) {
+  console.error(`Error: ${err.message}`);
+  process.exitCode = 1;
+}
