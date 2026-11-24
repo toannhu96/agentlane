@@ -130,7 +130,10 @@ check 11 "revoked key is refused" "$REVOKED $(signed_fetch)" "success HTTP 401 "
 
 $CLI init --force >/dev/null
 OUTSIDER_DATA="$($CLI register --ttl 7d --from "$OUTSIDER" | calldata)"
-check 12 "address without an Agent ID cannot register" "$(send_tx "$OUTSIDER" "$REGISTRY" "$OUTSIDER_DATA")" "NotAgentIdHolder"
+# The node reports the revert by name when it has the contract's debug info, otherwise by
+# its 4-byte selector (0xea11784e is NotAgentIdHolder).
+REJECTED="$(send_tx "$OUTSIDER" "$REGISTRY" "$OUTSIDER_DATA")"
+check 12 "address without an Agent ID cannot register" "${REJECTED//0xea11784e/NotAgentIdHolder}" "NotAgentIdHolder"
 
 echo
 if [ "$FAILED" -ne 0 ]; then
