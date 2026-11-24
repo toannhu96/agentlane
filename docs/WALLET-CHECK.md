@@ -42,7 +42,7 @@ Copy the BNB Smart Chain address (starts with `0x`).
 **5. Check the Agent ID**
 
 ```bash
-git clone https://github.com/toannhu96/agentlane && cd agentlane && pnpm install && pnpm --filter agentlane build
+git clone https://github.com/toannhu96/agentlane && cd agentlane && pnpm install && pnpm --filter agent-id-lane build
 ```
 
 ```bash

@@ -1,5 +1,5 @@
 {
-  "name": "agentlane",
+  "name": "agentlane-monorepo",
   "private": true,
   "scripts": {
     "test": "pnpm -r test",

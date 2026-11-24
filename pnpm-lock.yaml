@@ -53,17 +53,10 @@ importers:
         version: 2.29.2(ts-node@10.9.2(@types/node@26.6.6)(typescript@7.0.2))(typescript@7.0.2)
 
   packages/cli:
-    dependencies:
+    devDependencies:
       '@agentlane/core':
         specifier: workspace:*
         version: link:../core
-      viem:
-        specifier: ^2
-        version: 2.58.2(typescript@7.0.2)
-      web-bot-auth:
-        specifier: 0.2.0
-        version: 0.2.0
-    devDependencies:
       '@agentlane/verifier':
         specifier: workspace:*
         version: link:../verifier
@@ -76,9 +69,15 @@ importers:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
+      viem:
+        specifier: ^2
+        version: 2.58.2(typescript@7.0.2)
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@26.6.6)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))
+      web-bot-auth:
+        specifier: 0.2.0
+        version: 0.2.0
 
   packages/core:
     dependencies:

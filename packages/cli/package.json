@@ -1,5 +1,5 @@
 {
-  "name": "agentlane",
+  "name": "agent-id-lane",
   "version": "0.1.0",
   "description": "Register a Web Bot Auth key against your Agent ID and sign HTTP requests with it",
   "type": "module",
@@ -12,18 +12,32 @@
   "scripts": {
     "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/cli.js --banner:js='#!/usr/bin/env node'",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@agentlane/core": "workspace:*",
-    "viem": "^2",
-    "web-bot-auth": "0.2.0"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm run build && pnpm run test"
   },
   "devDependencies": {
+    "@agentlane/core": "workspace:*",
     "@agentlane/verifier": "workspace:*",
     "@types/node": "^26.6.6",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1"
-  }
+    "viem": "^2",
+    "vitest": "^5.1.1",
+    "web-bot-auth": "0.2.0"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/toannhu96/agentlane.git",
+    "directory": "packages/cli"
+  },
+  "keywords": [
+    "agent-id",
+    "web-bot-auth",
+    "http-message-signatures",
+    "bnb-chain"
+  ]
 }
