@@ -106,8 +106,11 @@ async function main(argv: string[]): Promise<void> {
         gatewaySuffix,
         legacyAgentHeader: values["legacy-agent-header"],
       });
-      const response = await fetch(signed);
+      // A signature is single-use and bound to one host, so a redirect is reported, not followed.
+      const response = await fetch(new Request(signed, { redirect: "manual" }));
       console.error(`HTTP ${response.status}`);
+      const location = response.headers.get("location");
+      if (location) console.error(`Redirects to ${location}. Run fetch again with that URL.`);
       process.stdout.write(await response.text());
       if (!response.ok) process.exitCode = 1;
       return;

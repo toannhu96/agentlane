@@ -12,6 +12,9 @@ module.exports = {
     },
   },
   networks: {
+    // DEPLOY_DRY_RUN=1 makes the in-process network report BNB Chain's id, so the deploy
+    // script can be rehearsed without sending anything.
+    hardhat: process.env.DEPLOY_DRY_RUN ? { chainId: 56 } : {},
     bsc: {
       url: BSC_RPC_URL || "https://bsc-dataseed.bnbchain.org",
       chainId: 56,

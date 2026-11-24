@@ -21625,8 +21625,10 @@ async function main(argv) {
         gatewaySuffix,
         legacyAgentHeader: values["legacy-agent-header"]
       });
-      const response = await fetch(signed);
+      const response = await fetch(new Request(signed, { redirect: "manual" }));
       console.error(`HTTP ${response.status}`);
+      const location = response.headers.get("location");
+      if (location) console.error(`Redirects to ${location}. Run fetch again with that URL.`);
       process.stdout.write(await response.text());
       if (!response.ok) process.exitCode = 1;
       return;

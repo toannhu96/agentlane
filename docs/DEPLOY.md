@@ -14,6 +14,12 @@ The Agent ID token exists only on BNB Chain mainnet, so there is no testnet step
 cd contracts && BSC_LIVE=1 npx hardhat test test/mainnet-sim.test.js
 ```
 
+Rehearse the deployment first. This sends nothing and prints the BNB the real one needs:
+
+```bash
+cd contracts && DEPLOY_DRY_RUN=1 npx hardhat run scripts/deploy.js
+```
+
 ```bash
 cd contracts && DEPLOYER_PRIVATE_KEY=... BSCSCAN_API_KEY=... npx hardhat run scripts/deploy.js --network bsc
 ```
