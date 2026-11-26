@@ -8,6 +8,22 @@ never commit them.
 
 ## 1. Deploy and verify the contract
 
+**Status:** deployed on 2026-11-26 at `0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156`
+(details in `deployments/bsc.json`). Source verification on BscScan is still to do:
+
+```bash
+cd contracts && BSCSCAN_API_KEY=... npx hardhat verify --network bsc 0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156 0x60b9262456de011f7d15a54cdd8c48baaa8b022f
+```
+
+Check the live contract matches this repository and behaves correctly (read-only):
+
+```bash
+cd contracts && BSC_LIVE=1 REGISTRY_ADDRESS=0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156 npx hardhat test test/mainnet-sim.test.js
+```
+
+The steps below are kept for redeploying.
+
+
 The Agent ID token exists only on BNB Chain mainnet, so there is no testnet step.
 
 ```bash

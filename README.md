@@ -8,6 +8,11 @@ agent and have it stick. AgentLane connects that identity to
 [Web Bot Auth](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/),
 the HTTP request-signing scheme Cloudflare uses for verified bots.
 
+## Deployment
+
+`AgentKeyRegistry` is live on BNB Smart Chain at
+[`0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156`](https://bscscan.com/address/0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156).
+
 ## How it works
 
 1. An agent creates an Ed25519 key locally and registers the public key in

@@ -1,12 +1,16 @@
 // Opt-in: simulates the registry against the real Agent ID token on BNB Chain using
 // eth_call with a state override. Read-only: sends no transaction and deploys nothing.
 // Run with: BSC_LIVE=1 npx hardhat test test/mainnet-sim.test.js
+// Add REGISTRY_ADDRESS=0x... to run the same checks against the deployed registry instead
+// of a simulated copy.
 const { expect } = require("chai");
 const hre = require("hardhat");
 const { ethers } = require("ethers");
 
 const AGENT_ID = "0x60b9262456de011f7d15a54cdd8c48baaa8b022f";
-const SCRATCH = "0x00000000000000000000000000000000A6e971A0"; // where the simulated registry lives
+const LIVE_REGISTRY = process.env.REGISTRY_ADDRESS;
+// Where the simulated registry lives, or the deployed one when REGISTRY_ADDRESS is set.
+const SCRATCH = LIVE_REGISTRY || "0x00000000000000000000000000000000A6e971A0";
 const NON_HOLDER = "0x000000000000000000000000000000000000dEaD";
 const TRANSFER = ethers.id("Transfer(address,address,uint256)");
 const RPCS = (process.env.BSC_RPC_URL ? [process.env.BSC_RPC_URL] : []).concat([
@@ -53,7 +57,7 @@ async function findHolder() {
       jsonrpc: "2.0",
       id: 1,
       method: "eth_call",
-      params: [{ from, to: SCRATCH, data }, "latest", { [SCRATCH]: { code: runtimeCode } }],
+      params: [{ from, to: SCRATCH, data }, "latest", ...(LIVE_REGISTRY ? [] : [{ [SCRATCH]: { code: runtimeCode } }])],
     });
     let lastError;
     for (const url of RPCS) {
@@ -75,13 +79,20 @@ async function findHolder() {
     registry = await hre.ethers.deployContract("AgentKeyRegistry", [AGENT_ID]);
     runtimeCode = await hre.ethers.provider.getCode(registry.target);
     holder = await findHolder();
-    console.log(`      using Agent ID holder ${holder}`);
+    console.log(`      using Agent ID holder ${holder}${LIVE_REGISTRY ? `, deployed registry ${LIVE_REGISTRY}` : ""}`);
   });
 
   const registerData = async () => {
     const now = await firstWorking(async (p) => (await p.getBlock("latest")).timestamp);
     return registry.interface.encodeFunctionData("registerKey", [ethers.id("agentlane-sim"), now + 7 * 86400]);
   };
+
+  if (LIVE_REGISTRY) {
+    it("runs the same bytecode as this repository", async () => {
+      const live = await firstWorking((p) => p.getCode(LIVE_REGISTRY));
+      expect(live).to.equal(runtimeCode);
+    });
+  }
 
   it("points at the real token", async () => {
     const { result: out } = await simulate(NON_HOLDER, registry.interface.encodeFunctionData("AGENT_ID"));

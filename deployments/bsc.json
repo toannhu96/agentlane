@@ -1,0 +1,20 @@
+{
+  "network": "BNB Smart Chain",
+  "chainId": 56,
+  "contracts": {
+    "AgentKeyRegistry": {
+      "address": "0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156",
+      "constructorArguments": ["0x60b9262456de011f7d15a54cdd8c48baaa8b022f"],
+      "transactionHash": "0xe8ab8bba97c4b6bbab2822c308c70265576e570778f0339187f54a13316ba65b",
+      "blockNumber": 135782880,
+      "deployedAt": "2026-11-26",
+      "deployer": "0x6f8170a30b136894B0CE99B276F00F6eb004A001",
+      "gasUsed": 539325,
+      "compiler": { "solc": "0.8.28", "optimizer": { "enabled": true, "runs": 200 }, "evmVersion": "paris" },
+      "sourceVerifiedOnBscScan": false
+    }
+  },
+  "dependencies": {
+    "AgentId": "0x60b9262456de011f7d15a54cdd8c48baaa8b022f"
+  }
+}
