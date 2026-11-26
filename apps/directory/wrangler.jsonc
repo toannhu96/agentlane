@@ -6,7 +6,7 @@
   "routes": [{ "pattern": "*.agents.example.com/*", "zone_name": "example.com" }],
   "vars": {
     "GATEWAY_SUFFIX": "agents.example.com",
-    "REGISTRY_ADDRESS": "0x0000000000000000000000000000000000000000"
+    "REGISTRY_ADDRESS": "0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156"
     // Optional: "RPC_URLS": "https://rpc-one,https://rpc-two"
   },
   "observability": { "enabled": true }

@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "test": "pnpm -r test",
-    "e2e": "bash scripts/e2e.sh"
+    "e2e": "bash scripts/e2e.sh",
+    "e2e:mainnet": "bash scripts/e2e-mainnet.sh"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

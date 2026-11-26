@@ -4,7 +4,7 @@
   "compatibility_date": "2026-11-01",
   "vars": {
     "GATEWAY_SUFFIX": "agents.example.com",
-    "REGISTRY_ADDRESS": "0x0000000000000000000000000000000000000000",
+    "REGISTRY_ADDRESS": "0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156",
     // Turnstile site key is public. This is Cloudflare's always-pass test key; replace it.
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
   },

@@ -64,6 +64,17 @@ It checks twelve things, among them: an unsigned request is asked for Turnstile,
 request from a registered key passes without it, a replayed signature is refused, a
 revoked key is refused, and an address without an Agent ID cannot register.
 
+### End-to-end test against BNB Chain mainnet
+
+Runs both Workers and the CLI against the deployed registry and public BNB Chain RPCs.
+Read-only: calls a real Agent ID holder would make are simulated, nothing is sent.
+
+```bash
+pnpm e2e:mainnet
+```
+
+It also runs daily in GitHub Actions (`Mainnet e2e` workflow).
+
 ### Library-level end-to-end test
 
 ```bash

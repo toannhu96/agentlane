@@ -1,0 +1,26 @@
+name: Mainnet e2e
+# Read-only checks against the deployed AgentKeyRegistry on BNB Chain. Sends no transaction.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  e2e-mainnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm e2e:mainnet
+      - name: Deployed bytecode matches the repository
+        working-directory: contracts
+        run: BSC_LIVE=1 REGISTRY_ADDRESS=$(node -pe "require('../deployments/bsc.json').contracts.AgentKeyRegistry.address") npx hardhat test test/live.test.js test/mainnet-sim.test.js

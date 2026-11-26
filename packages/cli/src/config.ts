@@ -12,8 +12,9 @@ export interface Config {
   home: string;
 }
 
-// Filled in once the contract and gateway are deployed. Environment variables override them.
-const DEFAULT_REGISTRY: Address | null = null;
+// The deployed registry (deployments/bsc.json). The gateway is set once the Workers are
+// deployed (scripts/configure.mjs). Environment variables override both.
+const DEFAULT_REGISTRY: Address | null = "0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156";
 const DEFAULT_GATEWAY_SUFFIX: string | null = null;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
