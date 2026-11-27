@@ -8,11 +8,13 @@
 #   bash scripts/deploy-cloudflare.sh <domain> --dry-run  rehearse: no Cloudflare calls,
 #                                                         config files restored afterwards
 #
-# <domain> is a zone in your Cloudflare account, e.g. example.com. The demo goes to
-# demo.<domain> and the key directory to *.agents.<domain>.
+# <domain> is a zone in your Cloudflare account, e.g. example.com, or a subdomain of one.
+# The demo goes to demo.<domain> and the key directory to *.agents.<domain>.
 #
-# Optional environment variables skip the prompts:
-#   TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY
+# Optional environment variables:
+#   ZONE                  the Cloudflare zone, when <domain> is a subdomain of it
+#                         (ZONE=example.com bash scripts/deploy-cloudflare.sh lab.example.com)
+#   TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY   skip the prompts
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -30,6 +32,17 @@ wrangler() { "$ROOT/node_modules/.bin/wrangler" "$@"; }
 [ -n "$DOMAIN" ] || die "usage: bash scripts/deploy-cloudflare.sh <domain> [--dry-run]"
 [ $# -le 2 ] || die "unexpected extra arguments"
 DOMAIN="$(printf '%s' "$DOMAIN" | tr '[:upper:]' '[:lower:]')"
+ZONE="$(printf '%s' "${ZONE:-}" | tr '[:upper:]' '[:lower:]')"
+if [ -n "$ZONE" ]; then
+  case "$DOMAIN" in
+    "$ZONE") DNS_NAME="*.agents" ;;
+    *".$ZONE") DNS_NAME="*.agents.${DOMAIN%.$ZONE}" ;;
+    *) die "ZONE=$ZONE does not contain $DOMAIN" ;;
+  esac
+else
+  ZONE="$DOMAIN"
+  DNS_NAME="*.agents"
+fi
 REGISTRY="$(node -pe "require('./deployments/bsc.json').contracts.AgentKeyRegistry.address")"
 
 if $DRY_RUN; then
@@ -46,12 +59,14 @@ command -v openssl >/dev/null || die "openssl is not installed"
 [ -x node_modules/.bin/wrangler ] || die "dependencies missing: run pnpm install first"
 # configure.mjs validates the domain; check it now so nothing is created for a bad one.
 node scripts/configure.mjs --validate-domain "$DOMAIN" || exit 1
+node scripts/configure.mjs --validate-domain "$ZONE" || exit 1
 if $DRY_RUN; then
   echo "Dry run: skipping wrangler login check"
 else
   wrangler whoami --json >/dev/null 2>&1 || die "wrangler is not logged in: run npx wrangler login"
   wrangler whoami 2>/dev/null | grep -iE "logged in|account" | head -3 || true
 fi
+echo "Zone     $ZONE"
 echo "Registry $REGISTRY"
 echo "Demo     https://demo.$DOMAIN"
 echo "Gateway  https://<key>.agents.$DOMAIN"
@@ -99,7 +114,7 @@ if [ -z "${TURNSTILE_SECRET_KEY:-}" ] && ! $DRY_RUN; then
 fi
 
 step "Writing configuration"
-node scripts/configure.mjs "$REGISTRY" "$DOMAIN" --kv "$KV_ID" --turnstile-site-key "$TURNSTILE_SITE_KEY"
+node scripts/configure.mjs "$REGISTRY" "$DOMAIN" --kv "$KV_ID" --turnstile-site-key "$TURNSTILE_SITE_KEY" --zone "$ZONE"
 
 step "Deploying the key directory Worker"
 if $DRY_RUN; then
@@ -142,8 +157,8 @@ else
     echo "Wildcard record already works"
   else
     cat <<MSG
-Add this record once in the dashboard (Cloudflare > $DOMAIN > DNS > Add record):
-  Type: AAAA   Name: *.agents   IPv6 address: 100::   Proxy status: Proxied
+Add this record once in the dashboard (Cloudflare > $ZONE > DNS > Add record):
+  Type: AAAA   Name: $DNS_NAME   IPv6 address: 100::   Proxy status: Proxied
 The address is never used; the Worker answers every request.
 MSG
     read -r -p "Press Enter once the record is saved... " _
@@ -175,6 +190,7 @@ fi
 step "Summary (paste this back)"
 cat <<MSG
 domain:    $DOMAIN
+zone:      $ZONE
 demo:      https://demo.$DOMAIN
 gateway:   agents.$DOMAIN
 registry:  $REGISTRY

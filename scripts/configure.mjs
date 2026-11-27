@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 // Writes the deployed registry address and your domain into every place that needs them.
 //
-//   node scripts/configure.mjs <registry address> <domain> [--kv <namespace id>] [--turnstile-site-key <key>]
+//   node scripts/configure.mjs <registry address> <domain> [--kv <namespace id>] [--turnstile-site-key <key>] [--zone <zone>]
 //   node scripts/configure.mjs --check
+//
+// --zone is the Cloudflare zone that holds <domain>. Without it, an existing zone_name in
+// apps/directory/wrangler.jsonc is kept when <domain> is that zone or a subdomain of it;
+// otherwise the zone is <domain> itself.
 //
 // Safe to run again with new values.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -67,7 +71,7 @@ function main(argv) {
     console.log(JSON.stringify(current(), null, 2));
     return;
   }
-  const options = { "--kv": null, "--turnstile-site-key": null };
+  const options = { "--kv": null, "--turnstile-site-key": null, "--zone": null };
   const positional = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] in options) {
@@ -80,7 +84,7 @@ function main(argv) {
   const [registry, domainArg] = positional;
   if (!registry || !domainArg || positional.length > 2) {
     throw new Error(
-      "Usage: node scripts/configure.mjs <registry address> <domain> [--kv <namespace id>] [--turnstile-site-key <key>]",
+      "Usage: node scripts/configure.mjs <registry address> <domain> [--kv <namespace id>] [--turnstile-site-key <key>] [--zone <zone>]",
     );
   }
   if (!/^0x[0-9a-fA-F]{40}$/.test(registry) || /^0x0{40}$/.test(registry)) {
@@ -92,12 +96,21 @@ function main(argv) {
   const gateway = `agents.${domain}`;
 
   let directory = read(FILES.directory);
+  const inZone = (zone) => domain === zone || domain.endsWith(`.${zone}`);
+  let zone;
+  if (options["--zone"] !== null) {
+    zone = validateDomain(options["--zone"]);
+    if (!inZone(zone)) throw new Error(`--zone ${zone} does not contain ${domain}`);
+  } else {
+    const existing = /"zone_name":\s*"([^"]*)"/.exec(directory)?.[1]?.toLowerCase();
+    zone = existing && inZone(existing) ? existing : domain;
+  }
   directory = replaceOnce(directory, /"REGISTRY_ADDRESS":\s*"[^"]*"/, `"REGISTRY_ADDRESS": "${registry}"`, "REGISTRY_ADDRESS");
   directory = replaceOnce(directory, /"GATEWAY_SUFFIX":\s*"[^"]*"/, `"GATEWAY_SUFFIX": "${gateway}"`, "GATEWAY_SUFFIX");
   directory = replaceOnce(
     directory,
     /"routes":\s*\[\{[^\]]*\}\]/,
-    `"routes": [{ "pattern": "*.${gateway}/*", "zone_name": "${domain}" }]`,
+    `"routes": [{ "pattern": "*.${gateway}/*", "zone_name": "${zone}" }]`,
     "routes entry",
   );
   directory = replaceOnce(directory, /wildcard DNS record: \S+/, `wildcard DNS record: *.${gateway}`, "DNS comment");
@@ -138,6 +151,7 @@ function main(argv) {
   writeFileSync(join(root, FILES.cli), cli);
   console.log(`Configured registry ${registry} and gateway ${gateway} in:`);
   for (const file of Object.values(FILES)) console.log(`  ${file}`);
+  console.log(`Cloudflare zone: ${zone}`);
   console.log(`Demo site: https://demo.${domain}`);
   if (kv === null) console.log("Note: the demo KV namespace id is unchanged. Pass --kv <id> once you have created it.");
   if (siteKey === null) console.log("Note: the Turnstile site key is unchanged. Pass --turnstile-site-key <key>.");

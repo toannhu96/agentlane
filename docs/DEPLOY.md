@@ -73,7 +73,13 @@ them:
   the key directory answers.
 
 If your domain is a subdomain of your Cloudflare zone (for example `lab.example.com` in zone
-`example.com`), set `zone_name` in `apps/directory/wrangler.jsonc` to the zone first.
+`example.com`), name the zone with `ZONE`:
+
+```bash
+ZONE=example.com bash scripts/deploy-cloudflare.sh lab.example.com
+```
+
+The DNS record is then created in the `example.com` zone with name `*.agents.lab`.
 
 Then commit the config files it changed, and check the live sites end to end:
 
