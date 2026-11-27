@@ -42,58 +42,46 @@ cd contracts && DEPLOYER_PRIVATE_KEY=... BSCSCAN_API_KEY=... npx hardhat run scr
 
 Note the printed address and check the source shows as verified on BscScan.
 
-## 2. Create the demo's KV namespace
+## 2. Deploy the Workers (one command)
+
+On your own computer, from the repository root, with wrangler logged in:
 
 ```bash
-cd apps/demo && npx wrangler kv namespace create NONCES
+npx wrangler login
 ```
 
-Note the printed namespace id.
-
-## 3. Write the address, domain and namespace id into the project
+Rehearse first (no Cloudflare calls, config files left as they were):
 
 ```bash
-node scripts/configure.mjs <registry address> <your domain> --kv <namespace id>
+bash scripts/deploy-cloudflare.sh <your domain> --dry-run
 ```
+
+Then deploy:
 
 ```bash
-node scripts/configure.mjs --check
+bash scripts/deploy-cloudflare.sh <your domain>
 ```
 
-If your domain is a subdomain of your Cloudflare zone, set `zone_name` in
-`apps/directory/wrangler.jsonc` to the zone itself afterwards.
+It creates the KV namespace, writes the registry address, domain, namespace id and Turnstile
+site key into the config, deploys both Workers, sets the demo's two secrets and smoke-tests
+the live sites. Two things it walks you through in the dashboard, because wrangler cannot do
+them:
 
-## 4. DNS
+- **Turnstile:** Turnstile > Add widget, hostname `demo.<your domain>`. Paste the site key
+  and secret key when asked (the secret is read hidden and never written to disk).
+- **DNS:** a proxied `AAAA` record, name `*.agents`, address `100::`. The script waits until
+  the key directory answers.
 
-In Cloudflare DNS add a proxied record for `*.agents.<your domain>` (type `AAAA`, value
-`100::`). The Worker route answers it; the address is never used.
+If your domain is a subdomain of your Cloudflare zone (for example `lab.example.com` in zone
+`example.com`), set `zone_name` in `apps/directory/wrangler.jsonc` to the zone first.
 
-## 5. Turnstile
-
-Create a Turnstile widget for the demo's hostname. Put the site key in
-`apps/demo/wrangler.jsonc` (`TURNSTILE_SITE_KEY`). Then set the two secrets:
+Then commit the config files it changed, and check the live sites end to end:
 
 ```bash
-cd apps/demo && npx wrangler secret put TURNSTILE_SECRET_KEY
+LIVE_DOMAIN=<your domain> pnpm e2e:mainnet
 ```
 
-```bash
-cd apps/demo && npx wrangler secret put SITE_SECRET
-```
-
-Use a long random value for `SITE_SECRET`, for example from `openssl rand -hex 32`.
-
-## 6. Deploy the Workers
-
-```bash
-pnpm --filter @agentlane/directory run deploy
-```
-
-```bash
-pnpm --filter @agentlane/demo run deploy
-```
-
-## 7. Publish the CLI
+## 3. Publish the CLI
 
 The configure step set the CLI's defaults, so publish after it.
 
@@ -101,7 +89,7 @@ The configure step set the CLI's defaults, so publish after it.
 cd packages/cli && npm publish
 ```
 
-## 8. Real round trip
+## 4. Real round trip
 
 With your own Agentic Wallet, follow `skill/SKILL.md`: `init`, `register`, confirm in the
 wallet, then:
@@ -118,7 +106,7 @@ Expect `On-chain: valid` and a response with `"lane":"agent"`. Check the registr
 transaction on BscScan comes from your Agent ID address. Then `revoke` and confirm the same
 fetch is refused within a minute.
 
-## 9. Before submitting
+## 5. Before submitting
 
 - Make the GitHub repo public.
 - Fill in [SUBMISSION.md](SUBMISSION.md) and submit before 2026-12-09 08:00 UTC.
