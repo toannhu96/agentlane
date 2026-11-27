@@ -3,15 +3,15 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   // Serves the demo on its own hostname; wrangler creates the DNS record.
-  "routes": [{ "pattern": "demo.example.com", "custom_domain": true }],
+  "routes": [{ "pattern": "demo.agentlane.mermail.app", "custom_domain": true }],
   "vars": {
-    "GATEWAY_SUFFIX": "agents.example.com",
+    "GATEWAY_SUFFIX": "agents.agentlane.mermail.app",
     "REGISTRY_ADDRESS": "0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156",
     // Turnstile site key is public. This is Cloudflare's always-pass test key; replace it.
-    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGVK-2AyHB1cWnYA"
   },
   // Create with: wrangler kv namespace create NONCES
-  "kv_namespaces": [{ "binding": "NONCES", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }],
+  "kv_namespaces": [{ "binding": "NONCES", "id": "68cc2c7c0488485a8eff1b3b81d1fe00" }],
   "observability": { "enabled": true }
   // Secrets (never commit): wrangler secret put TURNSTILE_SECRET_KEY ; wrangler secret put SITE_SECRET
 }
