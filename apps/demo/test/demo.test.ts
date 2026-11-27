@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { generateNonce, sign } from "web-bot-auth";
 import { signerFromJWK } from "web-bot-auth/crypto";
@@ -82,7 +84,26 @@ describe("demo site", () => {
     expect(html).toContain("k&quot;&gt;&lt;script&gt;");
   });
 
+  it("serves the agent skill as markdown, identical to skill/SKILL.md", async () => {
+    const res = await handle(new Request("https://demo.example/skill.md"), env, deps());
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    const source = readFileSync(fileURLToPath(new URL("../../../skill/SKILL.md", import.meta.url)), "utf8");
+    expect(await res.text()).toBe(source);
+  });
+
+  it("tells agents how to register with the published CLI and their Agentic Wallet", async () => {
+    const html = await (await handle(new Request("https://demo.example/"), env, deps())).text();
+    expect(html).toContain('href="/skill.md"');
+    expect(html).toContain("npx agent-id-lane init");
+    expect(html).toContain("npx agent-id-lane register --ttl 7d --from");
+    expect(html).toContain("baw contract-call execute");
+    expect(html).not.toMatch(/^agentlane /m);
+  });
+
   it("handles unknown routes and methods", async () => {
+    expect((await handle(new Request("https://demo.example/skill.md", { method: "POST" }), env, deps())).status).toBe(404);
     expect((await handle(new Request("https://demo.example/nope"), env, deps())).status).toBe(404);
     expect((await handle(new Request("https://demo.example/api/submit"), env, deps())).status).toBe(405);
   });

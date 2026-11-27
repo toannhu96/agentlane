@@ -1,6 +1,7 @@
 import { cachedKeyChecker, createKeyChecker, type KeyChecker } from "@agentlane/core";
 import { verifyAgentRequest, type NonceStore } from "@agentlane/verifier";
 import { renderPage } from "./page.js";
+import { SKILL_MD } from "./skill.js";
 
 interface KVNamespace {
   get(key: string): Promise<string | null>;
@@ -101,6 +102,17 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
         "Content-Type": "text/html; charset=utf-8",
         "Content-Security-Policy":
           "default-src 'none'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'",
+      },
+    });
+  }
+
+  if (url.pathname === "/skill.md" && request.method === "GET") {
+    // Agents fetch this to learn how to register a key and sign requests.
+    return new Response(SKILL_MD, {
+      headers: {
+        ...SECURITY_HEADERS,
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Cache-Control": "public, max-age=300",
       },
     });
   }

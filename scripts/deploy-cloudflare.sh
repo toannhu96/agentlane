@@ -112,6 +112,7 @@ else
 fi
 
 step "Deploying the demo Worker"
+node scripts/sync-skill.mjs >/dev/null
 if $DRY_RUN; then
   (cd apps/demo && wrangler deploy --dry-run --outdir "$(mktemp -d)" >/dev/null) && echo "Dry run: demo bundles"
 else

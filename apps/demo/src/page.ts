@@ -41,10 +41,16 @@ export function renderPage(args: { siteKey: string; registry: string }): string 
   </form>
 
   <h2>Agent lane</h2>
-  <pre>agentlane init
-agentlane register --ttl 7d   # prints a contract call for your Agentic Wallet to preview
-agentlane fetch -d "message=hello" <span id="origin"></span>/api/submit</pre>
-  <p>Registration needs Developer Mode in the Binance App, and you confirm the transaction yourself. The signing key stays on your machine.</p>
+  <p>Tell your agent: <strong>follow <a href="/skill.md"><span class="origin"></span>/skill.md</a></strong>. It walks through the steps below and asks you before sending anything.</p>
+  <pre>npx agent-id-lane init                 # creates a signing key on this machine
+baw wallet address --json              # your Agentic Wallet address
+npx agent-id-lane register --ttl 7d --from &lt;address&gt;
+                                       # prints a "baw contract-call preview" command; run it
+baw contract-call execute --requestId &lt;id&gt; --json
+                                       # only after you have checked the preview
+npx agent-id-lane status               # want "On-chain: valid"
+npx agent-id-lane fetch <span class="origin"></span>/api/submit -d "message=hello"</pre>
+  <p>Your wallet must hold an Agent ID and have Developer Mode on in the Binance App. Registration costs only gas, moves no funds and grants no approvals; the preview expires after about five minutes. The signing key never leaves your machine.</p>
 
   <h2>What the site learns</h2>
   <p>Only a per-site pseudonym for the holder, used for rate limits. This site never looks up or shows an agent's name.</p>
@@ -53,7 +59,7 @@ agentlane fetch -d "message=hello" <span id="origin"></span>/api/submit</pre>
   <p>Registry: <a href="https://bscscan.com/address/${registry}#code" rel="noopener">${registry}</a>. It has no owner or admin, cannot be upgraded or paused, and holds no funds.</p>
 </main>
 <script>
-  document.getElementById("origin").textContent = location.origin;
+  for (const el of document.querySelectorAll(".origin")) el.textContent = location.origin;
   document.getElementById("form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const out = document.getElementById("result");
