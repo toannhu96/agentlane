@@ -2,10 +2,10 @@
   "name": "agentlane-directory",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
-  // Replace with your zone. Needs a proxied wildcard DNS record: *.agents.agentlane.mermail.app
-  "routes": [{ "pattern": "*.agents.agentlane.mermail.app/*", "zone_name": "mermail.app" }],
+  // Replace with your zone. Needs a proxied wildcard DNS record: *.agents.mermail.app
+  "routes": [{ "pattern": "*.agents.mermail.app/*", "zone_name": "mermail.app" }],
   "vars": {
-    "GATEWAY_SUFFIX": "agents.agentlane.mermail.app",
+    "GATEWAY_SUFFIX": "agents.mermail.app",
     "REGISTRY_ADDRESS": "0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156"
     // Optional: "RPC_URLS": "https://rpc-one,https://rpc-two"
   },
