@@ -9,7 +9,7 @@
 #
 # Usage: pnpm e2e:mainnet   (REGISTRY_ADDRESS overrides the address in deployments/bsc.json)
 #        LIVE_DOMAIN=example.com pnpm e2e:mainnet
-#          tests the deployed Workers at demo.<domain> and *.agents.<domain> instead of
+#          tests the deployed Workers at demo.<domain> (or LIVE_DEMO_HOST) and *.agents.<domain> instead of
 #          starting local ones, and also checks the page's security header and that the
 #          real Turnstile secret is in use.
 set -uo pipefail
@@ -23,7 +23,7 @@ DIR_PORT="${DIR_PORT:-8797}"
 DEMO_PORT="${DEMO_PORT:-8798}"
 LIVE_DOMAIN="${LIVE_DOMAIN:-}"
 if [ -n "$LIVE_DOMAIN" ]; then
-  DEMO="https://demo.${LIVE_DOMAIN}"
+  DEMO="https://${LIVE_DEMO_HOST:-demo.${LIVE_DOMAIN}}"
   SUFFIX="agents.${LIVE_DOMAIN}"
 else
   DEMO="http://127.0.0.1:${DEMO_PORT}"

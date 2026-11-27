@@ -72,6 +72,15 @@ them:
 - **DNS:** a proxied `AAAA` record, name `*.agents`, address `100::`. The script waits until
   the key directory answers.
 
+The demo defaults to `demo.<your domain>`; set `DEMO_HOST=agentid.<your domain>` (any
+subdomain of the zone) to use another name, and `LIVE_DEMO_HOST` to match when running
+`pnpm e2e:mainnet`.
+
+The key directory also gets a Workers Custom Domain, `agents.<your domain>`. That makes
+Cloudflare issue a free certificate covering `*.agents.<your domain>`, which the zone's
+Universal SSL does not (it only covers one subdomain level). It can take about 15 minutes to
+become active after the first deploy.
+
 If your domain is a subdomain of your Cloudflare zone (for example `lab.example.com` in zone
 `example.com`), set `zone_name` in `apps/directory/wrangler.jsonc` to the zone first.
 

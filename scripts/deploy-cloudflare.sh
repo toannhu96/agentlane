@@ -9,10 +9,12 @@
 #                                                         config files restored afterwards
 #
 # <domain> is a zone in your Cloudflare account, e.g. example.com. The demo goes to
-# demo.<domain> and the key directory to *.agents.<domain>.
+# demo.<domain> (or DEMO_HOST) and the key directory to *.agents.<domain>.
 #
-# Optional environment variables skip the prompts:
-#   TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY
+# Optional environment variables:
+#   TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY   skip the prompts
+#   DEMO_HOST                                  the demo's hostname (default demo.<domain>),
+#                                              e.g. DEMO_HOST=agentid.example.com
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -30,6 +32,7 @@ wrangler() { "$ROOT/node_modules/.bin/wrangler" "$@"; }
 [ -n "$DOMAIN" ] || die "usage: bash scripts/deploy-cloudflare.sh <domain> [--dry-run]"
 [ $# -le 2 ] || die "unexpected extra arguments"
 DOMAIN="$(printf '%s' "$DOMAIN" | tr '[:upper:]' '[:lower:]')"
+DEMO_HOST="$(printf '%s' "${DEMO_HOST:-demo.$DOMAIN}" | tr '[:upper:]' '[:lower:]')"
 REGISTRY="$(node -pe "require('./deployments/bsc.json').contracts.AgentKeyRegistry.address")"
 
 if $DRY_RUN; then
@@ -53,7 +56,7 @@ else
   wrangler whoami 2>/dev/null | grep -iE "logged in|account" | head -3 || true
 fi
 echo "Registry $REGISTRY"
-echo "Demo     https://demo.$DOMAIN"
+echo "Demo     https://$DEMO_HOST"
 echo "Gateway  https://<key>.agents.$DOMAIN"
 
 step "KV namespace for replay protection and rate limits"
@@ -87,7 +90,7 @@ if [ -z "${TURNSTILE_SITE_KEY:-}" ]; then
     cat <<MSG
 Wrangler cannot create Turnstile widgets, so do this once in the dashboard:
   Cloudflare dashboard > Turnstile > Add widget
-  Hostname: demo.$DOMAIN   Widget mode: Managed
+  Hostname: $DEMO_HOST   Widget mode: Managed
 It shows a site key and a secret key.
 MSG
     read -r -p "Paste the site key (public): " TURNSTILE_SITE_KEY
@@ -99,7 +102,7 @@ if [ -z "${TURNSTILE_SECRET_KEY:-}" ] && ! $DRY_RUN; then
 fi
 
 step "Writing configuration"
-node scripts/configure.mjs "$REGISTRY" "$DOMAIN" --kv "$KV_ID" --turnstile-site-key "$TURNSTILE_SITE_KEY"
+node scripts/configure.mjs "$REGISTRY" "$DOMAIN" --kv "$KV_ID" --turnstile-site-key "$TURNSTILE_SITE_KEY" --demo-host "$DEMO_HOST"
 
 step "Deploying the key directory Worker"
 if $DRY_RUN; then
@@ -161,7 +164,7 @@ step "Smoke test"
 if $DRY_RUN; then
   echo "Dry run: skipping live checks"
 else
-  DEMO="https://demo.$DOMAIN"
+  DEMO="https://$DEMO_HOST"
   for _ in $(seq 1 24); do curl -s -o /dev/null -m 10 "$DEMO/" && break; sleep 5; done
   page="$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$DEMO/")"
   csp="$(curl -s -m 15 -D - -o /dev/null "$DEMO/" | grep -ci '^content-security-policy' || true)"
@@ -175,7 +178,7 @@ fi
 step "Summary (paste this back)"
 cat <<MSG
 domain:    $DOMAIN
-demo:      https://demo.$DOMAIN
+demo:      https://$DEMO_HOST
 gateway:   agents.$DOMAIN
 registry:  $REGISTRY
 kv:        $KV_ID

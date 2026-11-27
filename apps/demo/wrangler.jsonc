@@ -3,7 +3,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   // Serves the demo on its own hostname; wrangler creates the DNS record.
-  "routes": [{ "pattern": "demo.mermail.app", "custom_domain": true }],
+  "routes": [{ "pattern": "agentid.mermail.app", "custom_domain": true }],
   "vars": {
     "GATEWAY_SUFFIX": "agents.mermail.app",
     "REGISTRY_ADDRESS": "0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156",

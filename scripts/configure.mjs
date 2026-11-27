@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Writes the deployed registry address and your domain into every place that needs them.
 //
-//   node scripts/configure.mjs <registry address> <domain> [--kv <namespace id>] [--turnstile-site-key <key>]
+//   node scripts/configure.mjs <registry address> <domain> [--kv <namespace id>] [--turnstile-site-key <key>] [--demo-host <host>]
 //   node scripts/configure.mjs --check
 //
 // Safe to run again with new values.
@@ -67,7 +67,7 @@ function main(argv) {
     console.log(JSON.stringify(current(), null, 2));
     return;
   }
-  const options = { "--kv": null, "--turnstile-site-key": null };
+  const options = { "--kv": null, "--turnstile-site-key": null, "--demo-host": null };
   const positional = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] in options) {
@@ -80,7 +80,7 @@ function main(argv) {
   const [registry, domainArg] = positional;
   if (!registry || !domainArg || positional.length > 2) {
     throw new Error(
-      "Usage: node scripts/configure.mjs <registry address> <domain> [--kv <namespace id>] [--turnstile-site-key <key>]",
+      "Usage: node scripts/configure.mjs <registry address> <domain> [--kv <namespace id>] [--turnstile-site-key <key>] [--demo-host <host>]",
     );
   }
   if (!/^0x[0-9a-fA-F]{40}$/.test(registry) || /^0x0{40}$/.test(registry)) {
@@ -90,6 +90,10 @@ function main(argv) {
   if (kv !== null && !/^[0-9a-f]{32}$/.test(kv)) throw new Error("--kv must be a 32-character namespace id");
   if (siteKey !== null && !/^[0-9A-Za-z_-]{10,100}$/.test(siteKey)) throw new Error("--turnstile-site-key looks wrong");
   const gateway = `agents.${domain}`;
+  const demoHost = validateDomain(options["--demo-host"] ?? `demo.${domain}`);
+  if (!demoHost.endsWith(`.${domain}`) || demoHost === gateway) {
+    throw new Error(`--demo-host must be a subdomain of ${domain} other than ${gateway}`);
+  }
 
   let directory = read(FILES.directory);
   directory = replaceOnce(directory, /"REGISTRY_ADDRESS":\s*"[^"]*"/, `"REGISTRY_ADDRESS": "${registry}"`, "REGISTRY_ADDRESS");
@@ -97,7 +101,9 @@ function main(argv) {
   directory = replaceOnce(
     directory,
     /"routes":\s*\[\{[^\]]*\}\]/,
-    `"routes": [{ "pattern": "*.${gateway}/*", "zone_name": "${domain}" }]`,
+    // The custom domain makes Cloudflare issue a free certificate that also covers *.${gateway};
+    // the zone's Universal SSL only covers one subdomain level.
+    `"routes": [{ "pattern": "*.${gateway}/*", "zone_name": "${domain}" }, { "pattern": "${gateway}", "custom_domain": true }]`,
     "routes entry",
   );
   directory = replaceOnce(directory, /wildcard DNS record: \S+/, `wildcard DNS record: *.${gateway}`, "DNS comment");
@@ -108,7 +114,7 @@ function main(argv) {
   demo = replaceOnce(
     demo,
     /("pattern":\s*)"[^"]*"(,\s*"custom_domain")/,
-    `$1"demo.${domain}"$2`,
+    `$1"${demoHost}"$2`,
     "demo custom-domain route",
   );
   if (kv !== null) {
@@ -138,7 +144,7 @@ function main(argv) {
   writeFileSync(join(root, FILES.cli), cli);
   console.log(`Configured registry ${registry} and gateway ${gateway} in:`);
   for (const file of Object.values(FILES)) console.log(`  ${file}`);
-  console.log(`Demo site: https://demo.${domain}`);
+  console.log(`Demo site: https://${demoHost}`);
   if (kv === null) console.log("Note: the demo KV namespace id is unchanged. Pass --kv <id> once you have created it.");
   if (siteKey === null) console.log("Note: the Turnstile site key is unchanged. Pass --turnstile-site-key <key>.");
 }
