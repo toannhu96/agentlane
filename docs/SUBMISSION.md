@@ -41,8 +41,11 @@ longer has one.
   depends on holding an Agent ID. Without it nothing in the product works.
 - **Practicality and feasibility:** sites add one branch before their existing Turnstile
   check; agents run three commands. It builds on an existing standard instead of a new one.
-- **Product completion:** contract, verifier library, command line tool, key directory
-  gateway, demo site and agent skill are live. TODO: confirm after deployment.
+- **Product completion:** contract, verifier library, command line tool (`agent-id-lane` on
+  npm), key directory gateway, demo site (https://agentid.mermail.app) and agent skill are
+  live. Verified live on 2026-12-01: an Agent ID holder registered a key from a Binance
+  Agentic Wallet, the key directory served it, and the demo accepted a request signed with
+  it through the agent lane, without a CAPTCHA.
 - **Innovation:** Agent ID as the missing "who is the end user" layer for web bot
   authentication, with accountability that survives key rotation.
 
