@@ -31,20 +31,40 @@ async function firstWorking(fn) {
   throw lastError;
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Run one RPC request, rotating endpoints and backing off when public RPCs rate-limit. */
+async function withRetry(fn, attempts = 6) {
+  let lastError;
+  for (let i = 0; i < attempts; i++) {
+    const url = RPCS[i % RPCS.length];
+    try {
+      return await fn(new ethers.JsonRpcProvider(url, 56, { staticNetwork: true }));
+    } catch (err) {
+      lastError = err;
+      await sleep(500 * 2 ** Math.floor(i / RPCS.length));
+    }
+  }
+  throw lastError;
+}
+
 /** Find an address that currently holds an Agent ID, from recent mint/transfer logs. */
 async function findHolder() {
-  return firstWorking(async (provider) => {
-    const token = new ethers.Contract(AGENT_ID, ["function balanceOf(address) view returns (uint256)"], provider);
-    const head = await provider.getBlockNumber();
-    for (let to = head; to > head - 200_000; to -= 5_000) {
-      const logs = await provider.getLogs({ address: AGENT_ID, topics: [TRANSFER], fromBlock: to - 4_999, toBlock: to });
-      for (const log of logs.reverse()) {
-        const recipient = ethers.getAddress("0x" + log.topics[2].slice(26));
-        if (recipient !== ethers.ZeroAddress && (await token.balanceOf(recipient)) > 0n) return recipient;
-      }
+  if (process.env.AGENT_ID_HOLDER) return ethers.getAddress(process.env.AGENT_ID_HOLDER);
+  const balanceOf = (provider, who) =>
+    new ethers.Contract(AGENT_ID, ["function balanceOf(address) view returns (uint256)"], provider).balanceOf(who);
+  const head = await withRetry((p) => p.getBlockNumber());
+  const step = 2_000;
+  for (let to = head; to > head - 200_000; to -= step) {
+    const logs = await withRetry((p) =>
+      p.getLogs({ address: AGENT_ID, topics: [TRANSFER], fromBlock: to - step + 1, toBlock: to }),
+    );
+    for (const log of logs.reverse()) {
+      const recipient = ethers.getAddress("0x" + log.topics[2].slice(26));
+      if (recipient !== ethers.ZeroAddress && (await withRetry((p) => balanceOf(p, recipient))) > 0n) return recipient;
     }
-    throw new Error("No recent Agent ID holder found in logs");
-  });
+  }
+  throw new Error("No recent Agent ID holder found in logs");
 }
 
 (process.env.BSC_LIVE ? describe : describe.skip)("AgentKeyRegistry against the real Agent ID token (simulated)", function () {
