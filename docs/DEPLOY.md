@@ -92,6 +92,9 @@ LIVE_DOMAIN=<your domain> pnpm e2e:mainnet
 
 ## 3. Publish the CLI
 
+**Status:** `agent-id-lane@0.1.0` published on npm on 2026-12-01.
+
+
 The configure step set the CLI's defaults, so publish after it.
 
 ```bash
