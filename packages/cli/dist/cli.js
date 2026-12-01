@@ -21471,7 +21471,7 @@ async function signRequest(request, key, options) {
 import { homedir } from "node:os";
 import { join } from "node:path";
 var DEFAULT_REGISTRY = "0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156";
-var DEFAULT_GATEWAY_SUFFIX = null;
+var DEFAULT_GATEWAY_SUFFIX = "agents.mermail.app";
 function loadConfig(env = process.env) {
   const registry = env.AGENTLANE_REGISTRY ?? DEFAULT_REGISTRY;
   if (registry && !/^0x[0-9a-fA-F]{40}$/.test(registry)) throw new Error("AGENTLANE_REGISTRY is not an address");

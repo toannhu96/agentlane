@@ -21,6 +21,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm e2e:mainnet
+      - name: Live sites (agentid.mermail.app, *.agents.mermail.app)
+        run: pnpm e2e:mainnet
+        env:
+          LIVE_DOMAIN: mermail.app
+          LIVE_DEMO_HOST: agentid.mermail.app
       - name: Deployed bytecode matches the repository
         working-directory: contracts
         run: BSC_LIVE=1 REGISTRY_ADDRESS=$(node -pe "require('../deployments/bsc.json').contracts.AgentKeyRegistry.address") npx hardhat test test/live.test.js test/mainnet-sim.test.js
