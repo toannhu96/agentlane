@@ -84,6 +84,13 @@ describe("demo site", () => {
     expect(html).toContain("k&quot;&gt;&lt;script&gt;");
   });
 
+  it("embeds the demo video from the no-cookie YouTube domain and allows it in the CSP", async () => {
+    const res = await handle(new Request("https://demo.example/"), env, deps());
+    const html = await res.text();
+    expect(html).toContain('src="https://www.youtube-nocookie.com/embed/cefuNPnd-Ew"');
+    expect(res.headers.get("content-security-policy")).toMatch(/frame-src [^;]*https:\/\/www\.youtube-nocookie\.com/);
+  });
+
   it("serves the agent skill as markdown, identical to skill/SKILL.md", async () => {
     const res = await handle(new Request("https://demo.example/skill.md"), env, deps());
     expect(res.status).toBe(200);

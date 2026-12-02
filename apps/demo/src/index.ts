@@ -101,7 +101,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
         ...SECURITY_HEADERS,
         "Content-Type": "text/html; charset=utf-8",
         "Content-Security-Policy":
-          "default-src 'none'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'",
+          "default-src 'none'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'",
       },
     });
   }

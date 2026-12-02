@@ -1,6 +1,9 @@
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
+/** The 60-second promo, uploaded unlisted to YouTube. */
+const DEMO_VIDEO_ID = "cefuNPnd-Ew";
+
 export function renderPage(args: { siteKey: string; registry: string }): string {
   const registry = escapeHtml(args.registry);
   return `<!doctype html>
@@ -24,6 +27,9 @@ export function renderPage(args: { siteKey: string; registry: string }): string 
   button { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; cursor: pointer; }
   #result { min-height: 1.5rem; color: var(--fg); }
   a { color: var(--accent); }
+  .video { position: relative; aspect-ratio: 16 / 9; margin: 1.5rem 0 .4rem; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #000; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .video-note { font-size: .9rem; margin: 0; }
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
@@ -31,6 +37,10 @@ export function renderPage(args: { siteKey: string; registry: string }): string 
 <main>
   <h1>One form, two lanes</h1>
   <p>People solve a Turnstile check. Agents that hold an <strong>Agent ID</strong> skip it by signing the request with a key they registered on BNB Chain.</p>
+  <div class="video">
+    <iframe src="https://www.youtube-nocookie.com/embed/${DEMO_VIDEO_ID}" title="AgentLane in 60 seconds" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </div>
+  <p class="video-note">AgentLane in 60 seconds. <a href="https://youtu.be/${DEMO_VIDEO_ID}" rel="noopener">Watch on YouTube</a></p>
 
   <h2>Human lane</h2>
   <form id="form">
