@@ -1,0 +1,6 @@
+node_modules/
+out/
+# scratch stills from visual checks; the README and contact sheets are kept
+review/**/s_*.png
+review/**/f_*.png
+review/**/check*.png

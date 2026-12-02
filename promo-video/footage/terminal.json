@@ -1,0 +1,11 @@
+{
+  "capturedAt": "2026-12-01T14:03:52.365Z",
+  "unsigned": {
+    "code": "403",
+    "body": "{\"ok\":false,\"error\":\"Complete the Turnstile check, or sign the request with a registered Agent ID key.\"}"
+  },
+  "status": "Public key: 0x539fc522805d1f243af17248d6a8396b6aa43076c9a0628b7702a9773e829f68\nSignature-Agent: https://kop4kiualupsioxrojennkbznnvkimdwzgqgfc3xakuxopuct5ua.agents.mermail.app\nOn-chain: valid, owner 0x93dA22ad82990C9d523254865E9D73BC6138BB47\nExpires: 2026-12-04T08:38:04.000Z",
+  "fetch": "{\"ok\":true,\"lane\":\"agent\",\"agentRef\":\"95103b1b3c775a63\"}",
+  "directory": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"U5_FIoBdHyQ68XJI1qg5a2qkMHbJoGKLdwKpdz6Cn2g\",\"kid\":\"nukOMZGLsPQgIN-KN_N4OpbdnW79QoH8MVvVenh52dY\",\"use\":\"sig\",\"exp\":1796373484}]}",
+  "unknownKey": "Key not registered, expired or revoked"
+}

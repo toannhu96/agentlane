@@ -1,0 +1,3 @@
+Signature-Agent: sig1="https://kop4kiualupsioxrojennkbznnvkimdwzgqgfc3xakuxopuct5ua.agents.mermail.app"
+Signature-Input: sig1=("@authority" "signature-agent";key="sig1");created=1796134191;keyid="nukOMZGLsPQgIN-KN_N4OpbdnW79QoH8MVvVenh52dY";alg="ed25519";expires=1796134251;nonce="wz3ANSfnjkORpP7YTAec5MfFImyNsmJSBfn+zKWvcAq2MXpZZS5J6YNECuAx6XerZKi9Y2O+SNUANpb8YFdTIg==";tag="web-bot-auth"
+Signature: sig1=:VC182bxUegw2Vo17K81i0Tv52ruJ4mgYp3v1iQCfS23lYUYlTFw0iIFt/S1rs/Wo9fakzDehqioUOwKhB7FIAw==:
