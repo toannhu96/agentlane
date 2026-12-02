@@ -92,7 +92,11 @@ LIVE_DOMAIN=<your domain> pnpm e2e:mainnet
 
 ## 3. Publish the CLI
 
-**Status:** `agent-id-lane@0.1.0` published on npm on 2026-12-01.
+**Status:** `agent-id-lane@0.1.0` published on npm on 2026-12-01; the site libraries
+`agent-id-lane-core@0.1.0` and `agent-id-lane-verifier@0.1.0` on 2026-12-02.
+
+To publish a library update: bump `version` in its `package.json`, then from its folder run
+`pnpm publish --access public` (core before verifier). The pre-publish step builds and tests.
 
 
 The configure step set the CLI's defaults, so publish after it.
