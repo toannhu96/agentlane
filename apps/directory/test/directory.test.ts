@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { base64UrlDecode, encodeKeyLabel, type KeyChecker } from "@agentlane/core";
+import { base64UrlDecode, encodeKeyLabel, type KeyChecker } from "agent-id-lane-core";
 import { verifierFromJWK } from "web-bot-auth/crypto";
 import { handle, type Env } from "../src/index.js";
 

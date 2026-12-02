@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { decodeFunctionData } from "viem";
-import { AGENT_ID_ABI, AGENT_ID_ADDRESS, REGISTRY_ABI, bytesToHex } from "@agentlane/core";
-import { MemoryNonceStore, verifyAgentRequest } from "@agentlane/verifier";
+import { AGENT_ID_ABI, AGENT_ID_ADDRESS, REGISTRY_ABI, bytesToHex } from "agent-id-lane-core";
+import { MemoryNonceStore, verifyAgentRequest } from "agent-id-lane-verifier";
 import { buildRegisterCall, buildRevokeCall, buildWalletCheckCall, parseTtl, signRequest } from "../src/actions.js";
 import { generateKey, loadKey, saveKey } from "../src/keystore.js";
 

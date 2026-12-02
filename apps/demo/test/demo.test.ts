@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { generateNonce, sign } from "web-bot-auth";
 import { signerFromJWK } from "web-bot-auth/crypto";
-import { base64UrlDecode, signatureAgentUrl } from "@agentlane/core";
-import { MemoryNonceStore } from "@agentlane/verifier";
+import { base64UrlDecode, signatureAgentUrl } from "agent-id-lane-core";
+import { MemoryNonceStore } from "agent-id-lane-verifier";
 import { KvNonceStore, KvRateLimiter, handle, type Deps, type Env } from "../src/index.js";
 
 const OWNER = "0x00000000000000000000000000000000000000aa" as const;

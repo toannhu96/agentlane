@@ -1,5 +1,5 @@
-import { cachedKeyChecker, createKeyChecker, type KeyChecker } from "@agentlane/core";
-import { verifyAgentRequest, type NonceStore } from "@agentlane/verifier";
+import { cachedKeyChecker, createKeyChecker, type KeyChecker } from "agent-id-lane-core";
+import { verifyAgentRequest, type NonceStore } from "agent-id-lane-verifier";
 import { renderPage } from "./page.js";
 import { SKILL_MD } from "./skill.js";
 

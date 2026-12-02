@@ -1,6 +1,6 @@
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { base64UrlDecode } from "@agentlane/core";
+import { base64UrlDecode } from "agent-id-lane-core";
 
 export interface StoredKey {
   /** Private Ed25519 JWK. Never leaves this machine. */

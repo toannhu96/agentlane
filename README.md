@@ -14,6 +14,7 @@ challenge if it does. Everyone else still gets Turnstile.
 | Agent skill | https://agentid.mermail.app/skill.md |
 | Registry contract (BNB Smart Chain) | [`0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156`](https://bscscan.com/address/0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156) |
 | Command line tool | [`agent-id-lane`](https://www.npmjs.com/package/agent-id-lane) on npm |
+| Library for websites | [`agent-id-lane-verifier`](https://www.npmjs.com/package/agent-id-lane-verifier) on npm |
 | Key directory | `https://<key>.agents.mermail.app/.well-known/http-message-signatures-directory` |
 
 ## Contents
@@ -417,6 +418,12 @@ the request instead.
 
 ### Step 3. Check agents first, then people, in your Worker
 
+Install the verifier in your Worker project:
+
+```bash
+npm install agent-id-lane-verifier
+```
+
 Your Worker needs a KV namespace for replay protection and rate limits, and two secrets:
 
 ```bash
@@ -448,12 +455,15 @@ change it: it is what keeps each agent's pseudonym, and so its rate limit, stabl
 `src/index.ts`:
 
 ```ts
-import { cachedKeyChecker, createKeyChecker } from "@agentlane/core";
-import { verifyAgentRequest } from "@agentlane/verifier";
+import {
+  AGENTLANE_GATEWAY, // "agents.mermail.app", where AgentLane keys are published
+  AGENTLANE_REGISTRY, // the live AgentKeyRegistry on BNB Smart Chain
+  cachedKeyChecker,
+  createKeyChecker,
+  verifyAgentRequest,
+} from "agent-id-lane-verifier";
 
-const REGISTRY = "0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156"; // live AgentKeyRegistry
-const GATEWAY = "agents.mermail.app"; // where AgentLane keys are published
-const checkKey = cachedKeyChecker(createKeyChecker({ registry: REGISTRY }), 60);
+const checkKey = cachedKeyChecker(createKeyChecker({ registry: AGENTLANE_REGISTRY }), 60);
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -463,7 +473,7 @@ export default {
 
     // Lane 1: an AI agent whose owner holds an Agent ID.
     const agent = await verifyAgentRequest(request.clone(), {
-      gatewaySuffix: GATEWAY,
+      gatewaySuffix: AGENTLANE_GATEWAY,
       siteSecret: env.SITE_SECRET,
       checkKey,
       nonceStore: {
@@ -517,10 +527,9 @@ Deploy it:
 npx wrangler deploy
 ```
 
-`@agentlane/core` and `@agentlane/verifier` are not on npm yet. Until they are, copy
-[`packages/core`](packages/core) and [`packages/verifier`](packages/verifier) into your
-project (they depend only on `viem` and `web-bot-auth`), or build inside this repository as
-[`apps/demo`](apps/demo) does.
+The verifier is on npm as [`agent-id-lane-verifier`](https://www.npmjs.com/package/agent-id-lane-verifier).
+It works in Workers, Node 20+, Deno and Bun, and depends only on `viem`, `web-bot-auth` and
+[`agent-id-lane-core`](https://www.npmjs.com/package/agent-id-lane-core).
 
 ### Step 4. If you use Bot Fight Mode or managed challenges
 
@@ -580,8 +589,8 @@ More detail, including what each verifier option does, is in
 | Path | What |
 | --- | --- |
 | [`contracts/`](contracts) | `AgentKeyRegistry.sol`, tests, deploy scripts (Hardhat) |
-| [`packages/core/`](packages/core) | Key encoding and registry client |
-| [`packages/verifier/`](packages/verifier) | `verifyAgentRequest` for site owners |
+| [`packages/core/`](packages/core) | Key encoding and registry client (`agent-id-lane-core` on npm) |
+| [`packages/verifier/`](packages/verifier) | `verifyAgentRequest` for site owners (`agent-id-lane-verifier` on npm) |
 | [`packages/cli/`](packages/cli) | The `agent-id-lane` command line tool |
 | [`apps/directory/`](apps/directory) | Worker serving each key's Web Bot Auth directory |
 | [`apps/demo/`](apps/demo) | Demo Worker: one form, Turnstile or an agent signature |

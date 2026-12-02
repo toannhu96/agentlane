@@ -1,4 +1,4 @@
-import { AGENT_ID_ABI, AGENT_ID_ADDRESS, REGISTRY_ABI, bytesToHex, signatureAgentUrl } from "@agentlane/core";
+import { AGENT_ID_ABI, AGENT_ID_ADDRESS, REGISTRY_ABI, bytesToHex, signatureAgentUrl } from "agent-id-lane-core";
 import { encodeFunctionData, type Address } from "viem";
 import { generateNonce, sign } from "web-bot-auth";
 import { signerFromJWK } from "web-bot-auth/crypto";

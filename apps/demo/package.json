@@ -10,8 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@agentlane/core": "workspace:*",
-    "@agentlane/verifier": "workspace:*"
+    "agent-id-lane-core": "workspace:*",
+    "agent-id-lane-verifier": "workspace:*"
   },
   "devDependencies": {
     "web-bot-auth": "0.2.0"

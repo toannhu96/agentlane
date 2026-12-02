@@ -3,8 +3,8 @@
 import { describe, expect, it } from "vitest";
 import { createTestClient, http, publicActions, walletActions } from "viem";
 import { hardhat } from "viem/chains";
-import { bytesToHex, createKeyChecker } from "@agentlane/core";
-import { MemoryNonceStore, verifyAgentRequest } from "@agentlane/verifier";
+import { bytesToHex, createKeyChecker } from "agent-id-lane-core";
+import { MemoryNonceStore, verifyAgentRequest } from "agent-id-lane-verifier";
 import { buildRegisterCall, buildRevokeCall, signRequest } from "../src/actions.js";
 import { generateKey } from "../src/keystore.js";
 

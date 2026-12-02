@@ -5,7 +5,7 @@ import {
   pubKeyFromHost,
   publicJwk,
   type KeyChecker,
-} from "@agentlane/core";
+} from "agent-id-lane-core";
 import { HTTP_MESSAGE_SIGNATURES_DIRECTORY, jwkToKeyID } from "web-bot-auth";
 
 export interface Env {

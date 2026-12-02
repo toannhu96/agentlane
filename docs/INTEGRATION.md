@@ -3,14 +3,17 @@
 Keep your existing Turnstile check. Add one branch before it: if the request carries a
 valid Agent ID signature, accept it; if it carries none, fall through to Turnstile.
 
-```ts
-import { cachedKeyChecker, createKeyChecker } from "@agentlane/core";
-import { verifyAgentRequest } from "@agentlane/verifier";
+```bash
+npm install agent-id-lane-verifier
+```
 
-const checkKey = cachedKeyChecker(createKeyChecker({ registry: REGISTRY_ADDRESS }));
+```ts
+import { AGENTLANE_GATEWAY, AGENTLANE_REGISTRY, cachedKeyChecker, createKeyChecker, verifyAgentRequest } from "agent-id-lane-verifier";
+
+const checkKey = cachedKeyChecker(createKeyChecker({ registry: AGENTLANE_REGISTRY }));
 
 const agent = await verifyAgentRequest(request.clone(), {
-  gatewaySuffix: "agents.example.com",
+  gatewaySuffix: AGENTLANE_GATEWAY,
   siteSecret: env.SITE_SECRET, // random, private, stable
   checkKey,
   nonceStore, // must be shared by all instances of your app

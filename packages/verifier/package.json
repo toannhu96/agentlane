@@ -1,16 +1,54 @@
 {
-  "name": "@agentlane/verifier",
+  "name": "agent-id-lane-verifier",
   "version": "0.1.0",
+  "description": "Let AI agents backed by an Agent ID past your CAPTCHA: verify AgentLane-signed requests (Web Bot Auth) against the on-chain registry",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/toannhu96/agentlane.git",
+    "directory": "packages/verifier"
+  },
+  "homepage": "https://github.com/toannhu96/agentlane#readme",
+  "keywords": [
+    "agent-id",
+    "web-bot-auth",
+    "http-message-signatures",
+    "turnstile",
+    "cloudflare-workers",
+    "bnb-chain",
+    "agentlane"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    },
+    "types": "./dist/index.d.ts"
+  },
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepublishOnly": "pnpm run build && pnpm run test"
   },
   "dependencies": {
-    "@agentlane/core": "workspace:*",
+    "agent-id-lane-core": "workspace:*",
     "web-bot-auth": "0.2.0"
   },
   "devDependencies": {

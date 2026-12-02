@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateNonce, sign } from "web-bot-auth";
 import { signerFromJWK } from "web-bot-auth/crypto";
-import { base64UrlDecode, bytesToHex, signatureAgentUrl, type KeyChecker } from "@agentlane/core";
+import { base64UrlDecode, bytesToHex, signatureAgentUrl, type KeyChecker } from "agent-id-lane-core";
 import { MemoryNonceStore, verifyAgentRequest, type VerifyAgentOptions } from "../src/index.js";
 
 const SUFFIX = "agents.example.com";

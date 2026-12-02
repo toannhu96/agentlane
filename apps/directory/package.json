@@ -4,5 +4,5 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy", "test": "vitest run", "typecheck": "tsc --noEmit" },
-  "dependencies": { "@agentlane/core": "workspace:*", "web-bot-auth": "0.2.0" }
+  "dependencies": { "agent-id-lane-core": "workspace:*", "web-bot-auth": "0.2.0" }
 }

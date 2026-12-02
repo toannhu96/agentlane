@@ -23,10 +23,10 @@ importers:
 
   apps/demo:
     dependencies:
-      '@agentlane/core':
+      agent-id-lane-core:
         specifier: workspace:*
         version: link:../../packages/core
-      '@agentlane/verifier':
+      agent-id-lane-verifier:
         specifier: workspace:*
         version: link:../../packages/verifier
     devDependencies:
@@ -36,7 +36,7 @@ importers:
 
   apps/directory:
     dependencies:
-      '@agentlane/core':
+      agent-id-lane-core:
         specifier: workspace:*
         version: link:../../packages/core
       web-bot-auth:
@@ -54,15 +54,15 @@ importers:
 
   packages/cli:
     devDependencies:
-      '@agentlane/core':
-        specifier: workspace:*
-        version: link:../core
-      '@agentlane/verifier':
-        specifier: workspace:*
-        version: link:../verifier
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
+      agent-id-lane-core:
+        specifier: workspace:*
+        version: link:../core
+      agent-id-lane-verifier:
+        specifier: workspace:*
+        version: link:../verifier
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
@@ -84,9 +84,6 @@ importers:
       viem:
         specifier: ^2.58.2
         version: 2.58.2(typescript@7.0.2)
-      web-bot-auth:
-        specifier: ^0.2.0
-        version: 0.2.0
     devDependencies:
       '@types/node':
         specifier: ^26.6.6
@@ -100,7 +97,7 @@ importers:
 
   packages/verifier:
     dependencies:
-      '@agentlane/core':
+      agent-id-lane-core:
         specifier: workspace:*
         version: link:../core
       web-bot-auth:

@@ -16,8 +16,8 @@
     "prepublishOnly": "pnpm run build && pnpm run test"
   },
   "devDependencies": {
-    "@agentlane/core": "workspace:*",
-    "@agentlane/verifier": "workspace:*",
+    "agent-id-lane-core": "workspace:*",
+    "agent-id-lane-verifier": "workspace:*",
     "@types/node": "^26.6.6",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2",

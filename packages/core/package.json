@@ -1,17 +1,51 @@
 {
-  "name": "@agentlane/core",
+  "name": "agent-id-lane-core",
   "version": "0.1.0",
+  "description": "Key encoding and BNB Chain registry client for AgentLane (Agent ID + Web Bot Auth)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/toannhu96/agentlane.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/toannhu96/agentlane#readme",
+  "keywords": [
+    "agent-id",
+    "web-bot-auth",
+    "bnb-chain",
+    "agentlane"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    },
+    "types": "./dist/index.d.ts"
+  },
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepublishOnly": "pnpm run build && pnpm run test"
   },
   "dependencies": {
-    "viem": "^2.58.2",
-    "web-bot-auth": "^0.2.0"
+    "viem": "^2.58.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

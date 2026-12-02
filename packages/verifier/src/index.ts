@@ -3,9 +3,25 @@ import {
   pubKeyFromSignatureAgent,
   publicJwk,
   type KeyChecker,
-} from "@agentlane/core";
+} from "agent-id-lane-core";
 import { verify } from "web-bot-auth";
 import { verifierFromJWK } from "web-bot-auth/crypto";
+
+// Re-exported so a site needs only this one package.
+export {
+  AGENT_ID_ADDRESS,
+  DEFAULT_BSC_RPC_URLS,
+  cachedKeyChecker,
+  createKeyChecker,
+  type KeyChecker,
+  type KeyStatus,
+} from "agent-id-lane-core";
+
+/** The live AgentKeyRegistry on BNB Smart Chain. */
+export const AGENTLANE_REGISTRY = "0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156" as const;
+
+/** Domain of the live AgentLane key directory, used as `gatewaySuffix`. */
+export const AGENTLANE_GATEWAY = "agents.mermail.app";
 
 /** Stores nonces so a signed request cannot be replayed. */
 export interface NonceStore {

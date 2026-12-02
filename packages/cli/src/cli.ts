@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { bytesToHex, createKeyChecker, holdsAgentId, signatureAgentUrl } from "@agentlane/core";
+import { bytesToHex, createKeyChecker, holdsAgentId, signatureAgentUrl } from "agent-id-lane-core";
 import { buildRegisterCall, buildRevokeCall, buildWalletCheckCall, parseTtl, signRequest } from "./actions.js";
 import { loadConfig, requireSetting } from "./config.js";
 import { generateKey, loadKey, saveKey } from "./keystore.js";
