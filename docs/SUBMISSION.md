@@ -6,7 +6,7 @@ Edit before submitting. Items marked TODO need values that exist only after depl
 - **Website:** https://agentid.mermail.app
 - **Source:** https://github.com/toannhu96/agentlane (must be public at submission)
 - **Contract (BNB Chain):** `AgentKeyRegistry` at `0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156`
-  (https://bscscan.com/address/0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156). TODO: verify source on BscScan
+  (https://bscscan.com/address/0xAc869a8a4e9E1E42dE4B3f3e460cF00526536156#code), source verified on BscScan
 - **Reward address:** TODO
 
 ## One-line description
